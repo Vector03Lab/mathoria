@@ -1,16 +1,2 @@
-# Mathoria v0.01 — Vector03Lab
-Технический прототип для 7 класса. Старый проект не используется.
-
-## Посмотреть локально (без регистрации и базы)
-Распакуйте архив. В папке с index.html запустите `python -m http.server 8080` (Windows: `py -m http.server 8080`). Откройте http://localhost:8080. Нажмите одну из трёх демонстрационных ролей. Для GitHub Pages разместите содержимое папки в корне НОВОГО репозитория. Пока config пуст, доступен только деморежим.
-
-## Проверки
-`npm test` (Node 22 или совместимый). Проверяются количество строк КТП, правила переходов и форматы логинов. SQL не выполнялся на реальном PostgreSQL/Supabase, браузерные проверки не проводились. Не вводить реальные данные детей.
-
-## Сервер
-Миграция 001 — черновик для отдельного проекта Supabase. Не применять к Graphikomania. Нужны отдельное тестирование SQL, проверка полномочий и межшкольной изоляции, защита от перебора по IP/глобальному лимиту, проверка хранения данных в Казахстане и решение о production-аутентификации. Не размещать service_role/секреты в GitHub. В js/config.js после проверки допускаются только URL и публичный ключ. Сейчас реальные аккаунты не созданы. Первичное создание школы, классов, администратора и назначений учителей — отдельный следующий шаг, через SQL оператора; массовая панель v0.02.
-
-## Что не реализовано
-Учебные игры, прогресс, огоньки, реальные задания, оценки, статистика, PWA, массовая выдача карточек, серверная интеграция. Каталог — строки КТП, а не готовые уроки. Word-формулы извлечены отдельно как текст без гарантии математического форматирования; нужна редактура. СОР/СОЧ — исходные строки каталога, не отдельные режимы.
-
-Каталог включает 102 строки алгебры и 68 строк геометрии. В исходной последней строке геометрии (окружность, повторение) графа часов пуста; строка сохранена с sourceHours:null, часы не додуманы.
+# Mathoria v0.02 — Vector03Lab
+Test environment only. Existing v0.01 database: apply `supabase/migrations/002_admin.sql` in Supabase SQL Editor (do not rerun 001). Upload contents of this directory to GitHub main, preserving paths. Public configuration only. Sign out and sign in. Create fictional student and teacher, verify roles, transfer, reset, archive and teacher assignment. Print generated credentials once, then close. No real pupil data until storage/legal and security review. Training, scoring, adaptive engine are not implemented. No live database integration tests performed. Existing custom auth requires further perimeter rate limiting, MFA and session/security review before pilot. Run `npm test` for local rules tests.
