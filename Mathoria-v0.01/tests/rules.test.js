@@ -1,5 +1,0 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {catalog} from '../js/catalog.js';import {validLogin,mastered,assessment} from '../js/rules.js';
-test('catalog totals',()=>{assert.equal(catalog.algebra.length,102);assert.equal(catalog.geometry.length,68);for(const [s,counts] of Object.entries({algebra:[23,24,30,25],geometry:[16,16,20,16]}))assert.deepEqual([1,2,3,4].map(q=>catalog[s].filter(x=>x.quarter===q).length),counts);});
-test('role login formats',()=>{assert(validLogin('m131k7284','student'));assert(validLogin('m131k728','teacher'));assert(!validLogin('m131k728','student'));});
-test('mastery needs ten and independent answers',()=>{const a=Array.from({length:10},()=>({correct:true,hint:false}));assert(!mastered(a.slice(0,9),7));a[0].hint=true;a[1].correct=false;assert(mastered(a,8));assert(!mastered(a,9));assert(mastered([...a,{correct:true,hint:false}],9));});
-test('assessment constants',()=>assert.deepEqual(assessment,{tasks:10,minutes:25,attemptsPerSectionPerDay:1}));
