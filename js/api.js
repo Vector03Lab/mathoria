@@ -1,4 +1,4 @@
-import {config} from './config.js?v=003';
+import {config} from './config.js?v=004';
 export const demo = !config.url || !config.key;
 const storageKey='mathoria.session.v1';
 let token=null;

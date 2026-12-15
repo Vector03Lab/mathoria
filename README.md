@@ -1,2 +1,19 @@
-# Mathoria v0.03 — Vector03Lab
-Test environment only. Existing v0.02 database: apply `supabase/migrations/003_session.sql` in SQL Editor (do not rerun 001 or 002). Upload directory contents to GitHub main. Sign in once; reload to test server-validated session restoration (existing 8-hour expiry). Test reset, archive, transfer, generated password lengths, student route Training → Algebra → Q1 → Мир степеней, hint exclusion and teacher report. First route is a limited prototype with numeric/exponent answers, not complete curriculum coverage. Other adventures, walk, graded assessment, full adaptive engine and streaks are pending. No real pupil data until storage/legal and security review. LocalStorage stores bearer token, not password; shared devices must sign out. MFA, perimeter throttling, XSS and live permissions review pending. Run npm test. SQL integration not tested on live Supabase.
+# Mathoria v0.04 — Adventure / Vector03Lab
+
+## Установка поверх v0.03
+1. Supabase SQL Editor: выполнить целиком `supabase/migrations/004_adventure.sql`. Не повторять 001–003. Существующие аккаунты, классы, сессии, достигнутые уровни, последние ответы и незавершённый вопрос сохраняются. Старая RPC заменена совместимой обёрткой, чтобы не раскрывать новые поля с ответом.
+2. Рекомендуется выполнить `supabase/smoke_004.sql` отдельным запросом. Тест создаёт синтетические данные в транзакции и откатывает их. Ожидается `Mathoria v0.04 smoke: OK (test data rolled back)`. При ошибке не обновлять сайт, прислать текст ошибки без секретов.
+3. Загрузить **содержимое** этой папки в корень существующего репозитория. Публичный ключ уже настроен. После публикации Ctrl+F5.
+
+## Что изменилось
+- Только «Мир степеней» работает полностью в новом интерфейсе. Карта идёт снизу вверх; четыре фиксированных шаблона распределяются по порядку каталога без повторов между соседними темами. Остальные 36 тем ещё не активны.
+- Карта → вступление с требованиями → задача → обратная связь → результат. Правила 7/10, 8/10, 9/10 и окно последних десяти самостоятельных решений сохранены. Без таймера.
+- Два уровня помощи: правило и похожий пример; при двух последних несамостоятельных решениях предлагается поддержка. Это базовая адаптация, не полноценная диагностика пробелов. 8 групп упражнений, до четырёх вариантов механики в группе, ответы целочисленные. Сложные символические ответы — будущий этап.
+- Повторение освоенных уровней отдельно от основного прогресса; вопрос и использованные подсказки сохраняются в БД; при обновлении вкладки возвращаемся к вступлению уровня, затем к тому же заданию. Повторная отправка последнего ответа защищена от повторного начисления.
+- Лисёнок: локальный SVG, приветствие, реакции, моргание, отключение; не перекрывает задания, на узких экранах в отдельной нижней области. Учитывает reduced motion. Без роста, валюты, аксессуаров и итогов года.
+- Админка, авторизация и учительский отчёт сохранены. 8-часовая сессия из v0.03.
+
+## Проверка
+`npm test` — 8 локальных тестов. `node --check` для JS. `python tests/browser_smoke.py` — дополнительный тест интерфейса с имитацией API; требует Playwright/Chromium и локального HTTP-доступа. В среде сборки браузер блокирует навигацию, этот тест не пройден. SQL-функции не исполнены на PostgreSQL/Supabase в среде сборки. Живые тесты с вымышленными аккаунтами обязательны. Нагрузку 20 пользователей ещё не проверяли.
+
+Тестовый прототип, не школьный запуск. Реальные данные учащихся не вводить до решения правовых вопросов, региона хранения и полноценной проверки безопасности. См. docs/SECURITY.md.

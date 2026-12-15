@@ -14,3 +14,10 @@
 - Student generated passwords 8 chars, manual reset 7+; teacher generated 12.
 - Training catalog moved inside mode.
 - First powers route with 8 stages, server checking, hints and scoped teacher progress.
+
+## v0.04 — Adventure
+- Четыре стабильные восходящие схемы карты, восемь SVG-эмблем, отдельное вступление и экран решения, обратная связь и итог.
+- Вариативные числовые задания по степеням, двухступенчатая помощь, сохранение незавершённого вопроса, независимое повторение пройденных уровней.
+- Локальный лисёнок с отключаемыми реакциями и поддержкой reduced motion.
+- Аддитивная миграция 004 и безопасная обёртка для старой RPC. Отдельный SQL smoke-тест с rollback.
+- Восемь unit-тестов; браузерная и серверная интеграция ожидают проверки.

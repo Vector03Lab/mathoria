@@ -1,4 +1,4 @@
-import {call} from './api.js?v=003';
+import {call} from './api.js?v=004';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const subjects={algebra:'Алгебра',geometry:'Геометрия'};
 export async function renderAdmin(el,demo=false){
