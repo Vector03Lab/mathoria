@@ -1,8 +1,8 @@
-import {openStudy,teacherStudy} from './study.js?v=006';
+import {openStudy,teacherStudy} from './study.js?v=006a';
 import {powers,resumeStage,clearResume} from './powers.js?v=004c';
 import {petShow,petHide,petToggle,petEnabled} from './pet.js?v=004b';
 import {adventures} from './adventures.js?v=004b';
-import {renderAdmin} from './admin.js?v=004b';
+import {renderAdmin} from './admin.js?v=006a';
 import {demo,login,logout,call,restore} from './api.js?v=004b';
 const app=document.querySelector('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
