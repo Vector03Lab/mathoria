@@ -11,3 +11,27 @@
 @media(prefers-reduced-motion:reduce){.fox,.fox-eyes,.fox-tail,.fox-head,.current .node-emblem,.result-view>.medal{animation:none!important}.route-progress i{transition:none}}
 
 .answer-track .hint{background:#f4e6d7;color:#844f24}.answer-track .error{background:#eedada;color:#a65c5c}.formula-scroll{max-width:100%;overflow-x:auto;overflow-y:hidden;font-size:1.25rem}.formula-scroll .katex-display{margin:.6em 0}.profile-settings{position:relative}.profile-settings summary{cursor:pointer;padding:12px;border-radius:10px;background:#eeeaf4;color:#57418b}.profile-settings[open] button{position:absolute;right:0;top:100%;z-index:10;white-space:nowrap}button:not(:disabled){transition:background .15s,box-shadow .15s,filter .15s} @media(hover:hover){button:not(:disabled):hover{filter:brightness(1.08);box-shadow:0 3px 12px #57418b33}.map-node:not(:disabled):hover .node-emblem{filter:drop-shadow(0 0 6px #7661aa88)}}button:not(:disabled):active{filter:brightness(.94)}button:focus-visible,summary:focus-visible{outline:2px solid #7661aa;outline-offset:3px}@media(prefers-reduced-motion:reduce){button{transition:none!important}}
+
+/* v0.04c — visual polish, no changes to progress colors. */
+.formula-block{margin:-10px 0 20px;min-width:0;max-width:100%}
+.formula-scroll{font-size:clamp(1.38rem, 5vw, 1.85rem);padding:7px 3px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-inline:contain;scrollbar-width:thin;max-width:100%;text-align:center}
+.formula-scroll .katex-display{display:inline-block;min-width:100%;width:max-content;margin:.32em 0;padding:.12em .14em;vertical-align:middle}
+.formula-scroll .katex{white-space:nowrap}
+/* Preserve accessible MathML, but never paint it as a second formula. */
+.formula-block .katex-mathml{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;overflow:hidden!important;clip:rect(1px,1px,1px,1px)!important;clip-path:inset(50%);white-space:nowrap!important;border:0!important}
+.formula-condition{font-size:1rem;text-align:center;margin:4px 0 0;color:#625a75}
+.formula-scroll:focus-visible{outline:2px solid #7661aa;outline-offset:-2px;border-radius:6px}
+.question-area .power-question{overflow-wrap:normal;margin-bottom:20px;line-height:1.35}
+/* Map hover applies to the round medal, never the rectangular hit area. */
+.map-node{--medal-size:60px;transform:translate(-50%,calc(var(--medal-size) / -2));background:transparent;box-shadow:none;filter:none;transition:none;gap:2px;-webkit-tap-highlight-color:transparent}
+.map-node .node-emblem{width:var(--medal-size);height:var(--medal-size);border-radius:50%;transition:transform .16s ease,box-shadow .16s ease;filter:none}
+.map-node.current{z-index:2}.map-node.current .node-emblem{outline:0;transform:scale(1.09);box-shadow:0 0 0 3px #a895d2,0 0 0 7px #7661aa22,0 0 16px #7661aa44;animation:none}
+.map-node.current .node-name{color:var(--purple);margin-top:4px}
+.map-node .node-name{background:transparent;text-shadow:0 1px 3px #fff,0 0 5px #fff}
+.map-node .node-cta{padding:3px 10px;box-shadow:none;font-weight:650}
+.map-node:not(:disabled):is(:hover,:active,:focus-visible){background:transparent;box-shadow:none;filter:none;outline:none}
+.map-node:not(:disabled):focus-visible .node-emblem{outline:2px solid #397d68;outline-offset:5px}
+@media(hover:hover){.map-node:not(:disabled):hover .node-emblem{transform:scale(1.08);filter:none;box-shadow:0 0 0 4px #7661aa26,0 0 12px #7661aa3b}.map-node.current:not(:disabled):hover .node-emblem{transform:scale(1.14);box-shadow:0 0 0 3px #a895d2,0 0 0 7px #7661aa33,0 0 18px #7661aa55}}
+.map-node:not(:disabled):active .node-emblem{transform:scale(.96)}
+@media(max-width:600px){.map-node{--medal-size:52px}.formula-scroll{font-size:clamp(1.26rem,5.4vw,1.55rem)}.formula-condition{font-size:.94rem}.journey-map{height:610px}}
+@media(prefers-reduced-motion:reduce){.map-node .node-emblem{transition:none!important}.map-node:not(:disabled):is(:hover,:active) .node-emblem{transform:none}.map-node.current:not(:disabled):is(:hover,:active) .node-emblem{transform:scale(1.09)}}

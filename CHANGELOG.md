@@ -21,3 +21,9 @@
 - Локальный лисёнок с отключаемыми реакциями и поддержкой reduced motion.
 - Аддитивная миграция 004 и безопасная обёртка для старой RPC. Отдельный SQL smoke-тест с rollback.
 - Восемь unit-тестов; браузерная и серверная интеграция ожидают проверки.
+
+## v0.04c — Visual polish
+- Corrected locally scoped KaTeX CSS: visible formula + hidden accessible MathML, proper fractions and sizing.
+- Larger math, stretchy parentheses, separated domain conditions; narrow formulas scroll without splitting terms.
+- Round-only map hover and keyboard focus; current level stays highlighted.
+- No database migration, no change to tasks, answers, ranks, or server logic.
