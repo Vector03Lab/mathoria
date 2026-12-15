@@ -1,0 +1,1 @@
+v0.04b: run 004b_adventure.sql then smoke_004b.sql; upload site files including vendor. Existing ranks retained; unfinished legacy attempts reset because old history cannot distinguish hints/errors. Old v0.03 RPC disabled. Browser and live SQL tests pending.

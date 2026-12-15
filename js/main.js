@@ -1,8 +1,8 @@
-import {powers,resumeStage,clearResume} from './powers.js?v=004';
-import {petShow,petHide,petToggle,petEnabled} from './pet.js?v=004';
-import {adventures} from './adventures.js?v=004';
-import {renderAdmin} from './admin.js?v=004';
-import {demo,login,logout,call,restore} from './api.js?v=004';
+import {powers,resumeStage,clearResume} from './powers.js?v=004b';
+import {petShow,petHide,petToggle,petEnabled} from './pet.js?v=004b';
+import {adventures} from './adventures.js?v=004b';
+import {renderAdmin} from './admin.js?v=004b';
+import {demo,login,logout,call,restore} from './api.js?v=004b';
 const app=document.querySelector('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let profile=null,subject='algebra',quarter=1,training=false;
@@ -11,7 +11,7 @@ function entry(){try{petHide();}catch{}app.innerHTML=`<section class="panel logi
  app.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{profile={role:b.dataset.role,login:'demo',class_name:'7Б'};dashboard();});
  app.querySelector('form').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;try{profile=await login(app.querySelector('#user').value.trim().toLowerCase(),app.querySelector('#pass').value);dashboard();}catch(err){app.querySelector('#error').textContent=err.message;}finally{b.disabled=false;}};
 }
-function dashboard(){try{if(profile.role==='student')petShow(profile.id||profile.login);else petHide();}catch{}app.innerHTML=`<section class="panel"><div class="row spread"><div><h1>${({student:'Твоё путешествие',teacher:'Кабинет учителя',admin:'Административная панель'})[profile.role]}</h1><span class="muted">${esc(profile.login)} ${esc(profile.class_name||'')}</span></div><div class="row">${profile.role==='student'?`<button id="pet-toggle" class="secondary" aria-pressed="${petEnabled()}">${petEnabled()?'Скрыть лисёнка':'Показать лисёнка'}</button>`:''}<button id="exit" class="secondary">Выйти</button></div></div>${demo?'<p class="notice">Демонстрационный режим · изменения не сохраняются.</p>':''}</section><div id="content"></div>`;
+function dashboard(){try{if(profile.role==='student')petShow(profile.id||profile.login);else petHide();}catch{}app.innerHTML=`<section class="panel"><div class="row spread"><div><h1>${({student:'Твоё путешествие',teacher:'Кабинет учителя',admin:'Административная панель'})[profile.role]}</h1><span class="muted">${esc(profile.login)} ${esc(profile.class_name||'')}</span></div><div class="row">${profile.role==='student'?`<details class="profile-settings"><summary>Настройки</summary><button id="pet-toggle" class="secondary" aria-pressed="${petEnabled()}">${petEnabled()?'Скрыть лисёнка':'Показать лисёнка'}</button></details>`:''}<button id="exit" class="secondary">Выйти</button></div></div>${demo?'<p class="notice">Демонстрационный режим · изменения не сохраняются.</p>':''}</section><div id="content"></div>`;
  const pt=app.querySelector('#pet-toggle');if(pt)pt.onclick=()=>{try{const on=petToggle();pt.textContent=on?'Скрыть лисёнка':'Показать лисёнка';pt.setAttribute('aria-pressed',String(on));}catch{}};
  app.querySelector('#exit').onclick=async()=>{clearResume(profile.id);try{await logout();}catch{}profile=null;training=false;entry();};
  if(profile.role==='admin')renderAdmin(app.querySelector('#content'),demo);else if(profile.role==='teacher')teacher();else {const resume=!demo&&resumeStage(profile.id);if(resume){training=true;subject='algebra';quarter=1;powers(app.querySelector('#content'),student,profile.id,resume);}else student();}}
