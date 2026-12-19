@@ -10,7 +10,7 @@ test('new route and 8 ranks with 3 preparation steps',()=>{
 });
 test('frequency table displays missing frequency and percent row',()=>{
  const html=renderStimulus({stimulus:{table:{x:[1,2,3,4],f:[2,null,7,5],r:[10,30,35,25]}}});
- assert.match(html,/Частота, %/);assert.match(html,/stat-missing/);assert.match(html,/>35</);
+ assert.match(html,/w, %/);assert.match(html,/stat-missing/);assert.match(html,/>35</);
  assert.ok(!html.includes('null'));
 });
 test('sample does not deduplicate and escapes untrusted text',()=>{
@@ -22,7 +22,7 @@ test('sample does not deduplicate and escapes untrusted text',()=>{
 test('polygon has four plotted data points and both axes',()=>{
  const html=renderStimulus({stimulus:{graph:{x:[1,2,3,4],f:[2,4,3,1]}}});
  assert.equal((html.match(/<circle /g)||[]).length,4);
- assert.match(html,/Варианта/);assert.match(html,/Частота/);assert.match(html,/<polyline/);
+ assert.match(html,/варианта/i);assert.match(html,/частота/i);assert.match(html,/<polyline/);
 });
 test('fraction answer renders actual math using KaTeX',()=>{
  const html=correctMarkup({answer:'2',question:{format:'choice',options:[{text:'other'},{formula:'\\frac{3}{5}'}]}});

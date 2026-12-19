@@ -11,18 +11,18 @@ export const statRanks=[
  ['Абсолютная частота','Считаем повторения','Читаем частоты','Находим пропуск'],
  ['Относительная частота','Доля и дробь','Десятичные дроби и проценты','Связь доли и частоты'],
  ['Сбор и представление данных','Из ряда в таблицу','Читаем данные по условию','Обновляем таблицу'],
- ['Таблица частот','Проверяем объём выборки','Связываем частоты и проценты','Ищем несогласованные данные'],
+ ['Таблица частот','Проверяем объём выборки','Связываем абсолютную и относительную частоты','Ищем несогласованные данные'],
  ['Полигон частот','Читаем координаты','Строим полигон','Анализируем полигон'],
  ['Анализ информации','Доля по условию','Сравнение частот','Обоснованные выводы'],
  ['Комплексные задачи','Выборки и частоты','Таблицы и графики','Интерпретация данных']
 ];
 const statLessons=[
- ['Генеральная совокупность — все объекты исследования. Выборка — часть этих объектов. Например, 10 случайно выбранных учеников из параллели — выборка.','В вариационном ряду числа записывают по неубыванию. Например, 3, 1, 3, 2 превращаются в 1, 2, 3, 3.','В выборке 1, 2, 2, 4 объём равен 4, а различных вариант три: 1, 2, 4.'],
- ['Абсолютная частота показывает, сколько раз встретилась варианта. В ряду 1, 3, 3, 4 частота числа 3 равна 2.','Чтобы найти общий объём выборки, сложи все абсолютные частоты. Например, 2 + 3 + 4 = 9.','Чтобы восстановить пропущенную частоту, вычти известные частоты из объёма. Например, 10 − 2 − 5 = 3.'],
- ['Относительная частота — доля наблюдений с нужным значением. Если подходящих наблюдений 3 из 12, раздели 3 на 12.','Относительная частота 0,25 означает 25%. Чтобы получить процент, умножь долю на 100.','Если всего 20 наблюдений, а доля равна 30%, абсолютная частота равна 20 · 0,3 = 6.'],
- ['Собери значения в таблицу: для каждой варианты посчитай её повторения. Например, из 1, 1, 2 получаем частоты 2 и 1.','Чтобы найти число наблюдений, подходящих под условие, выбери нужные варианты и сложи их частоты.','Если добавились 2 наблюдения со значением 5, увеличь только частоту варианты 5 на 2.'],
- ['Сумма абсолютных частот должна равняться объёму выборки. Например, 4 + 5 + 2 = 11, а не 10.','Сумма относительных частот равна 1, или 100%. Доля 20% при объёме 10 соответствует частоте 2.','Для каждой варианты проверяй соответствие частоты и доли. Например, при 20 наблюдениях частота 4 соответствует 20%.'],
- ['На полигоне горизонтальная ось показывает варианты, вертикальная — их частоты. Точка (2; 5) означает 5 наблюдений со значением 2.','Поставь точки по данным таблицы. Например, для варианты 3 с частотой 4 отметь (3; 4), затем соедини соседние точки.','Высоты всех точек дают абсолютные частоты. Их сумма равна объёму выборки.'],
+ ['Генеральная совокупность — все объекты исследования. Случайная выборка — часть этих объектов, отобранная случайным образом. Например, 10 случайно выбранных учеников из параллели.','В вариационном ряду числа записывают по неубыванию. Например, 3, 1, 3, 2 превращаются в 1, 2, 3, 3.','Варианта обозначается x. В выборке 1, 2, 2, 4 объём равен 4, а различных вариант три: 1, 2, 4.'],
+ ['Абсолютная частота n показывает, сколько раз встретилась варианта x. В ряду 1, 3, 3, 4 для x = 3 абсолютная частота n = 2.','Чтобы найти объём выборки N, сложи все абсолютные частоты n. Например, 2 + 3 + 4 = 9.','Чтобы восстановить пропущенную частоту, вычти известные частоты из объёма. Например, 10 − 2 − 5 = 3.'],
+ ['Относительная частота w — отношение абсолютной частоты n к объёму выборки N. Например, при n = 3 и N = 12 получаем w = 0,25.','Относительная частота w = 0,25 означает 25%. Чтобы выразить w в процентах, умножь долю на 100%.','Если объём выборки равен 20, а w = 30% = 0,3, абсолютная частота n = 20 · 0,3 = 6.'],
+ ['Собери значения в таблицу: для каждой варианты посчитай её повторения. Например, из 1, 1, 2 получаем частоты 2 и 1.','Выбери нужные варианты и сложи их абсолютные частоты.','Если в выборку добавили число 5 два раза, увеличь абсолютную частоту варианты 5 на 2.'],
+ ['Сумма абсолютных частот должна равняться объёму выборки. Например, 4 + 5 + 2 = 11, а не 10.','Сумма относительных частот равна 1, или 100%. Если объём выборки равен 10, то w = 20% = 0,2 и n = 2.','Для каждой варианты проверяй соответствие n и w. Например, при объёме выборки 20 и n = 4 получаем w = 0,2 = 20%.'],
+ ['На полигоне горизонтальная ось x показывает варианты, вертикальная ось n — абсолютные частоты. Точка (2; 5) означает, что число 2 встретилось 5 раз.','Поставь точки по данным таблицы. Например, для варианты 3 с частотой 4 отметь (3; 4), затем соедини соседние точки.','Высоты всех точек дают абсолютные частоты. Их сумма равна объёму выборки.'],
  ['Найди подходящие варианты, сложи их частоты и раздели на объём. Например, 6 из 20 — это 30%.','Сравни частоты, а не сами варианты. Если частоты 7 и 4, разница равна 3.','Вывод должен следовать из данных. Выборка не позволяет утверждать, что все другие группы обязательно дадут такой же результат.'],
  ['Перечитай данные: определи объём, варианты, абсолютные и относительные частоты.','Сверяй таблицы с графиками: каждой варианте соответствует одна частота. Проверяй суммы.','Отвечай на поставленный вопрос: сравнивай частоты, доли и реальные ограничения выборки.']
 ];
@@ -40,7 +40,7 @@ function graphMarkup({x=[],f=[],max},interactive=false){
  const px=i=>L+i*dx,py=n=>H-B-n*dy;
  const vgrid=x.map((v,i)=>`<line x1="${px(i)}" x2="${px(i)}" y1="${T}" y2="${H-B}" class="stat-gridline"/><text x="${px(i)}" y="${H-B+17}" text-anchor="middle">${v}</text>`).join('');
  const hgrid=Array.from({length:upper+1},(_,i)=>`<line x1="${L}" x2="${W-R}" y1="${py(i)}" y2="${py(i)}" class="stat-gridline"/><text x="${L-8}" y="${py(i)+4}" text-anchor="end">${i}</text>`).join('');
- return `<svg class="stat-graph" viewBox="0 0 ${W} ${H}" role="img" aria-label="${interactive?'Поле построения полигона':'Полигон частот'}"><text x="${L}" y="11" class="stat-axis-label">Частота</text>${hgrid}${vgrid}<path class="stat-axes" d="M${L} ${T}V${H-B}H${W-R+8}"/><text x="${W-R}" y="${H-7}" text-anchor="end" class="stat-axis-label">Варианта</text><g class="stat-polyline">${interactive?'':polyline(f)}</g></svg>`;
+ return `<svg class="stat-graph" viewBox="0 0 ${W} ${H}" role="img" aria-label="${interactive?'Поле построения полигона':'Полигон частот'}: x — варианта, n — абсолютная частота"><text x="${L}" y="11" class="stat-axis-label">n</text>${hgrid}${vgrid}<path class="stat-axes" d="M${L} ${T}V${H-B}H${W-R+8}"/><text x="${W-R}" y="${H-7}" text-anchor="end" class="stat-axis-label">x</text><g class="stat-polyline">${interactive?'':polyline(f)}</g></svg>`;
  function polyline(values){return `<polyline points="${values.map((v,i)=>px(i)+','+py(v)).join(' ')}" fill="none" stroke="#57418b" stroke-width="2.8"/>${values.map((v,i)=>`<circle cx="${px(i)}" cy="${py(v)}" r="4.5" fill="#57418b"/>`).join('')}`;}
 }
 export function toggleIndex(indices,index,length){
@@ -48,17 +48,24 @@ export function toggleIndex(indices,index,length){
  return indices.includes(index)?indices.filter(i=>i!==index):[...indices,index];
 }
 export const selectedValues=(data,indices)=>indices.map(i=>data[i]).join(' ');
+export function validNumericAnswer(answer,unit){
+ const value=String(answer).trim();
+ const number=/^[+-]?\d{1,8}([.,]\d{1,8})?$/;
+ if(unit==='percent')return number.test(value.replace(/\s*%$/,''));
+ if(unit==='ratio'&&/^\d{1,8}\s*\/\s*\d{1,8}$/.test(value))return Number(value.split('/')[1])!==0;
+ return number.test(value);
+}
 export function renderStimulus(q,interactive=false){
  const data=q?.stimulus??{};let html='';
  if(Array.isArray(data.data))html+=`<div class="stat-data" aria-label="Данные выборки">${data.data.map((n,i)=>interactive?`<button type="button" class="stat-token" data-data-index="${i}" aria-pressed="false" aria-label="Число ${esc(n)}, позиция ${i+1}">${esc(n)}</button>`:`<span>${esc(n)}</span>`).join('')}</div>`;
- if(data.table){const table=data.table, rows=[['Варианта',table.x],['Частота',table.f],...(Array.isArray(table.r)?[['Частота, %',table.r]]:[])];html+=`<div class="stat-table-wrap"><table class="stat-table"><tbody>${rows.map(([name,arr])=>`<tr><th scope="row">${name}</th>${arr.map(n=>`<td>${n===null?'<strong class="stat-missing">?</strong>':esc(n)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;}
+ if(data.table){const table=data.table, ratio=table.r_unit==='ratio', rows=[['x','Варианта',table.x],['n','Абсолютная частота',table.f],...(Array.isArray(table.r)?[[ratio?'w':'w, %',ratio?'Относительная частота':'Относительная частота, %',table.r]]:[])];html+=`<div class="stat-table-wrap"><table class="stat-table"><tbody>${rows.map(([name,meaning,arr])=>`<tr><th scope="row" title="${meaning}" aria-label="${name} — ${meaning}">${name}</th>${arr.map(n=>`<td>${n===null?'<strong class="stat-missing">?</strong>':esc(String(n).replace('.',','))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;}
  if(data.graph)html+=graphMarkup(data.graph);
  return html;
 }
 function optionsMarkup(q){return `<div class="stat-choices">${(q.options??[]).map((o,i)=>`<label><input type="radio" name="stat-choice" value="${i+1}" required><span>${o.formula?renderFormula(o.formula):esc(o.text)}</span></label>`).join('')}</div>`;}
 function plotMarkup(q){
  const p=q.stimulus.plot;
- return `<div class="stat-plot">${graphMarkup(p,true)}<div class="stat-plot-selects">${p.x.map((x,i)=>`<label>${esc(x)}<select data-point="${i}" aria-label="Частота варианты ${esc(x)}" required><option value="">?</option>${Array.from({length:p.max+1},(_,n)=>`<option value="${n}">${n}</option>`).join('')}</select></label>`).join('')}</div><p class="muted">Выбери высоты; точки соединятся автоматически.</p></div>`;
+ return `<div class="stat-plot">${graphMarkup(p,true)}<div class="stat-plot-selects">${p.x.map((x,i)=>`<label>${esc(x)}<select data-point="${i}" aria-label="Абсолютная частота варианты ${esc(x)}" required><option value="">?</option>${Array.from({length:p.max+1},(_,n)=>`<option value="${n}">${n}</option>`).join('')}</select></label>`).join('')}</div><p class="muted">Выбери высоты; точки соединятся автоматически.</p></div>`;
 }
 function updatePlot(box,q){
  const vals=[...box.querySelectorAll('[data-point]')].map(x=>x.value===''?null:Number(x.value));
@@ -70,7 +77,7 @@ export function correctMarkup(r){
  const q=r.question??{};
  if(q.format==='choice'){const o=q.options?.[Number(r.answer)-1];return o?.formula?renderFormula(o.formula):`<strong>${esc(o?.text??r.answer)}</strong>`;}
  if(q.format==='plot')return graphMarkup({x:q.stimulus.plot.x,f:String(r.answer).split(' ').map(Number)});
- return `<strong>${esc(String(r.answer).replace('.',','))}</strong>`;
+ return `<strong>${esc(String(r.answer).replace('.',','))}${q.answer_unit==='percent'?'%':''}</strong>`;
 }
 export async function statistics(el,back,profileId,resume=null){
  let progress={stage:1,step:1},stage=1,step=1,state=null,busy=false,active=true,view='map',draft=null;
@@ -106,7 +113,7 @@ export async function statistics(el,back,profileId,resume=null){
  }
  function drawIntro(){
   view='intro';state=null;const total=step===4?10:4,need=needFor(stage,step);
-  shell(`<button class="secondary" id="stat-rank">← К лиге</button><div class="level-intro"><p class="eyebrow">${stages[stage-1][0]} · ${step===4?'Итоговое испытание':'Ступень '+step+' из 3'}</p><h2>${step===4?'Проверим знания':statRanks[stage-1][step]}</h2><div class="intro-goal"><span>Самостоятельных решений для прохождения</span><strong>${need} <small>из ${total}</small></strong></div>${step<4?`<div class="stat-lesson"><h3>Вспомним правило</h3><p>${esc(statLessons[stage-1][step-1])}</p></div>`:''}<p>Время не ограничено. Подсказки помогают учиться, но ответ с подсказкой не считается самостоятельным.</p><button class="wide" id="stat-start">Начать / продолжить →</button></div>`);
+  shell(`<button class="secondary" id="stat-rank">← К лиге</button><div class="level-intro"><p class="eyebrow">${stages[stage-1][0]} · ${step===4?'Итоговое испытание':'Ступень '+step+' из 3'}</p><h2>${step===4?'Проверим знания':statRanks[stage-1][step]}</h2><div class="intro-goal"><span>Самостоятельных решений для прохождения</span><strong>${need} <small>из ${total}</small></strong></div>${step<4?`<div class="stat-lesson"><h3>Вспомним правило</h3><p>${esc(statLessons[stage-1][step-1])}</p>${stage===3&&step===1?renderFormula(String.raw`w=\frac{n}{N},\quad \frac{3}{12}=\frac{1}{4}=0{,}25`):''}</div>`:''}<p>Время не ограничено. Подсказки помогают учиться, но ответ с подсказкой не считается самостоятельным.</p><button class="wide" id="stat-start">Начать / продолжить →</button></div>`);
   bind('stat-rank',drawRank);bind('stat-start',()=>request('start'));
  }
  function dots(){return `<div class="answer-track stat-track" style="--stat-total:${state.total}">${Array.from({length:state.total},(_,i)=>{const m=state.marks[i];return `<span class="${m==='ok'?'good':m==='hint'?'hint':m==='error'?'error':''}" title="${m==='ok'?'Самостоятельно верно':m==='hint'?'Верно с подсказкой':m==='error'?'Ошибка':'Нет ответа'}">${m==='ok'?'✓':m==='hint'?'':m==='error'?'×':'·'}</span>`;}).join('')}</div>`;}
@@ -114,7 +121,7 @@ export async function statistics(el,back,profileId,resume=null){
  function drawQuestion(){
   view='question';const q=state.question;if(!q){drawRank();return;}if(draft?.id!==q.id)draft={id:q.id,value:null,picks:[]};
   const data=Array.isArray(q.stimulus?.data)?q.stimulus.data:null;const tapSequence=q.format==='sequence'&&!!data;
-  const field=q.format==='choice'?optionsMarkup(q):q.format==='plot'?plotMarkup(q):tapSequence?`<label>Твой ответ</label><div class="stat-selected" role="group" aria-label="Порядок выбранных чисел"></div><div class="row stat-tools"><button type="button" class="secondary" id="stat-undo">↶ Отменить</button><button type="button" class="secondary" id="stat-reset">Очистить</button><span class="muted" id="stat-selected-count"></span></div>`:`<label for="stat-input">Твой ответ</label><input id="stat-input" required maxlength="100" autocomplete="off" inputmode="${q.format==='sequence'?'text':'decimal'}" placeholder="${q.format==='sequence'?'Например: 1 2 2 3':'Введи число'}">`;
+  const field=q.format==='choice'?optionsMarkup(q):q.format==='plot'?plotMarkup(q):tapSequence?`<label>Твой ответ</label><div class="stat-selected" role="group" aria-label="Порядок выбранных чисел"></div><div class="row stat-tools"><button type="button" class="secondary" id="stat-undo">↶ Отменить</button><button type="button" class="secondary" id="stat-reset">Очистить</button><span class="muted" id="stat-selected-count"></span></div>`:`<label for="stat-input">Твой ответ</label><input id="stat-input" required maxlength="100" autocomplete="off" inputmode="${q.format==='sequence'||q.answer_unit==='ratio'?'text':'decimal'}" placeholder="${q.format==='sequence'?'Например: 1 2 2 3':q.answer_unit==='ratio'?'Дробь (через / или десятичная)':q.answer_unit==='percent'?'Число в процентах':'Введи число'}">`;
   shell(`${top()}<div class="question-area stat-question-area"><p class="eyebrow">${step===4?'Итоговое испытание':statRanks[stage-1][step]}</p><h2 class="power-question">${esc(q.question)}</h2>${data?`<p class="muted stat-tap-help">${tapSequence?'Нажимай числа в нужном порядке. Нажми выбранное число ещё раз, чтобы вернуть его.':'Отмечай использованные числа нажатием. Повторное нажатие отменяет отметку.'}</p>`:''}${renderStimulus(q,true)}${data&&!tapSequence?'<button type="button" class="secondary stat-clear-marks" id="stat-clear-marks">Снять отметки</button>':''}<form id="stat-answer">${field}<button type="submit" class="wide">Проверить</button></form><button type="button" class="secondary wide" id="stat-hint" ${state.hint_step>=2?'disabled':''}>${state.hint_step===1?'Показать похожий пример':'Нужна подсказка?'}</button>${state.hint?`<div class="notice"><strong>Подсказка</strong><p>${esc(state.hint)}</p>${state.example?`<strong>Похожий пример</strong><p>${esc(state.example)}</p>`:''}<small>Ответ не будет считаться самостоятельным.</small></div>`:''}</div>`);
   bind('stat-rank',drawRank);bind('stat-hint',()=>request('hint'));
   const form=el.querySelector('#stat-answer'),input=el.querySelector('#stat-input');
@@ -128,7 +135,7 @@ export async function statistics(el,back,profileId,resume=null){
   form.oninput=()=>{draft.value=q.format==='plot'?[...form.querySelectorAll('select')].map(s=>s.value):q.format==='choice'?form.querySelector('input:checked')?.value??null:input?.value??null;if(q.format==='plot')updatePlot(form,q);};
   if(q.format==='plot')form.onchange=()=>{draft.value=[...form.querySelectorAll('select')].map(s=>s.value);updatePlot(form,q);};
   const readAnswer=()=>q.format==='choice'?form.querySelector('input:checked')?.value:q.format==='plot'?[...form.querySelectorAll('select')].map(s=>s.value).join(' '):tapSequence?selectedValues(data,draft.picks):input.value.trim();
-  form.onsubmit=e=>{e.preventDefault();if(busy)return;let answer=readAnswer();if(!answer||!form.checkValidity()||(tapSequence&&draft.picks.length!==data.length))return;if(q.format==='number'&&!/^[+-]?\d{1,8}([.,]\d{1,8})?$/.test(answer)){error('Введи целое число или десятичную дробь.');return;}if(q.format==='sequence'&&!/^\d+(?:[\s,;]+\d+)*$/.test(answer)){error('Запиши числа через пробел.');return;}request('answer',answer);};
+  form.onsubmit=e=>{e.preventDefault();if(busy)return;let answer=readAnswer();if(!answer||!form.checkValidity()||(tapSequence&&draft.picks.length!==data.length))return;if(q.format==='number'&&!validNumericAnswer(answer,q.answer_unit)){error(q.answer_unit==='ratio'?'Введи десятичную или обыкновенную дробь с ненулевым знаменателем.':q.answer_unit==='percent'?'Введи число в процентах.':'Введи целое число или десятичную дробь.');return;}if(q.format==='sequence'&&!/^\d+(?:[\s,;]+\d+)*$/.test(answer)){error('Запиши числа через пробел.');return;}request('answer',answer);};
   if(input&&matchMedia('(pointer:fine)').matches)input.focus({preventScroll:true});
  }
  function drawFeedback(){

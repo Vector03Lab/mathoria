@@ -1,6 +1,6 @@
 import {call} from './api.js?v=004b';
 import {renderFormula} from './math-view.js?v=004c';
-import {renderStimulus} from './statistics.js?v=009';
+import {renderStimulus} from './statistics.js?v=011a';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const topics=['Мир степеней','Большие и малые числа','Одночлены','Многочлены','Разложение на множители','Статистика'];
 const streaks=s=>`<div class="daily-streaks"><div><strong>🔥 ${Number(s?.current??0)}</strong><span>Серия идеальных дней</span></div><div><strong>${Number(s?.best??0)}</strong><span>Лучшая серия</span></div></div>`;

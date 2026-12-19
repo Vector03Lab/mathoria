@@ -1,4 +1,4 @@
-import {statistics,statRoute} from './statistics.js?v=009';
+import {statistics,statRoute} from './statistics.js?v=011a';
 import {mountReflection} from './reflection.js?v=009';
 import {renderFormula} from './math-view.js?v=004c';
 import {call} from './api.js?v=004b';
