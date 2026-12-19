@@ -4,7 +4,7 @@ import {templates,templateIndex,pathD,emblem} from './path.js?v=004b';
 import {adventures} from './adventures.js?v=004b';
 import {renderFormula} from './math-view.js?v=004c';
 import {petReact} from './pet.js?v=007';
-import {mountReflection} from './reflection.js?v=008';
+import {mountReflection} from './reflection.js?v=009';
 export const statRoute='algebra-2-4';
 export const statRanks=[
  ['Вариационные ряды','Выборка и совокупность','Упорядочиваем данные','Варианты и объём выборки'],
@@ -43,9 +43,14 @@ function graphMarkup({x=[],f=[],max},interactive=false){
  return `<svg class="stat-graph" viewBox="0 0 ${W} ${H}" role="img" aria-label="${interactive?'Поле построения полигона':'Полигон частот'}"><text x="${L}" y="11" class="stat-axis-label">Частота</text>${hgrid}${vgrid}<path class="stat-axes" d="M${L} ${T}V${H-B}H${W-R+8}"/><text x="${W-R}" y="${H-7}" text-anchor="end" class="stat-axis-label">Варианта</text><g class="stat-polyline">${interactive?'':polyline(f)}</g></svg>`;
  function polyline(values){return `<polyline points="${values.map((v,i)=>px(i)+','+py(v)).join(' ')}" fill="none" stroke="#57418b" stroke-width="2.8"/>${values.map((v,i)=>`<circle cx="${px(i)}" cy="${py(v)}" r="4.5" fill="#57418b"/>`).join('')}`;}
 }
-export function renderStimulus(q){
+export function toggleIndex(indices,index,length){
+ if(!Number.isInteger(index)||index<0||index>=length)return indices;
+ return indices.includes(index)?indices.filter(i=>i!==index):[...indices,index];
+}
+export const selectedValues=(data,indices)=>indices.map(i=>data[i]).join(' ');
+export function renderStimulus(q,interactive=false){
  const data=q?.stimulus??{};let html='';
- if(Array.isArray(data.data))html+=`<div class="stat-data" aria-label="Данные выборки">${data.data.map(n=>`<span>${esc(n)}</span>`).join('')}</div>`;
+ if(Array.isArray(data.data))html+=`<div class="stat-data" aria-label="Данные выборки">${data.data.map((n,i)=>interactive?`<button type="button" class="stat-token" data-data-index="${i}" aria-pressed="false" aria-label="Число ${esc(n)}, позиция ${i+1}">${esc(n)}</button>`:`<span>${esc(n)}</span>`).join('')}</div>`;
  if(data.table){const table=data.table, rows=[['Варианта',table.x],['Частота',table.f],...(Array.isArray(table.r)?[['Частота, %',table.r]]:[])];html+=`<div class="stat-table-wrap"><table class="stat-table"><tbody>${rows.map(([name,arr])=>`<tr><th scope="row">${name}</th>${arr.map(n=>`<td>${n===null?'<strong class="stat-missing">?</strong>':esc(n)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;}
  if(data.graph)html+=graphMarkup(data.graph);
  return html;
@@ -107,16 +112,23 @@ export async function statistics(el,back,profileId,resume=null){
  function dots(){return `<div class="answer-track stat-track" style="--stat-total:${state.total}">${Array.from({length:state.total},(_,i)=>{const m=state.marks[i];return `<span class="${m==='ok'?'good':m==='hint'?'hint':m==='error'?'error':''}" title="${m==='ok'?'Самостоятельно верно':m==='hint'?'Верно с подсказкой':m==='error'?'Ошибка':'Нет ответа'}">${m==='ok'?'✓':m==='hint'?'':m==='error'?'×':'·'}</span>`;}).join('')}</div>`;}
  function top(){return `<div class="row spread"><button class="secondary" id="stat-rank">← К лиге</button><span class="level-chip">${emblem(stage-1)} ${stages[stage-1][0]}</span></div><div class="question-progress"><strong>${state.marks.filter(m=>m==='ok').length} / ${needFor(stage,step)} самостоятельно</strong><span class="muted">${state.marks.length} из ${state.total}</span></div>${dots()}`;}
  function drawQuestion(){
-  view='question';const q=state.question;if(!q){drawRank();return;}if(draft?.id!==q.id)draft={id:q.id,value:null};
-  const field=q.format==='choice'?optionsMarkup(q):q.format==='plot'?plotMarkup(q):`<label for="stat-input">Твой ответ</label><input id="stat-input" required maxlength="100" autocomplete="off" inputmode="${q.format==='sequence'?'text':'decimal'}" placeholder="${q.format==='sequence'?'Например: 1 2 2 3':'Введи число'}">`;
-  shell(`${top()}<div class="question-area stat-question-area"><p class="eyebrow">${step===4?'Итоговое испытание':statRanks[stage-1][step]}</p><h2 class="power-question">${esc(q.question)}</h2>${renderStimulus(q)}<form id="stat-answer">${field}<button type="submit" class="wide">Проверить</button></form><button type="button" class="secondary wide" id="stat-hint" ${state.hint_step>=2?'disabled':''}>${state.hint_step===1?'Показать похожий пример':'Нужна подсказка?'}</button>${state.hint?`<div class="notice"><strong>Подсказка</strong><p>${esc(state.hint)}</p>${state.example?`<strong>Похожий пример</strong><p>${esc(state.example)}</p>`:''}<small>Ответ не будет считаться самостоятельным.</small></div>`:''}</div>`);
+  view='question';const q=state.question;if(!q){drawRank();return;}if(draft?.id!==q.id)draft={id:q.id,value:null,picks:[]};
+  const data=Array.isArray(q.stimulus?.data)?q.stimulus.data:null;const tapSequence=q.format==='sequence'&&!!data;
+  const field=q.format==='choice'?optionsMarkup(q):q.format==='plot'?plotMarkup(q):tapSequence?`<label>Твой ответ</label><div class="stat-selected" role="group" aria-label="Порядок выбранных чисел"></div><div class="row stat-tools"><button type="button" class="secondary" id="stat-undo">↶ Отменить</button><button type="button" class="secondary" id="stat-reset">Очистить</button><span class="muted" id="stat-selected-count"></span></div>`:`<label for="stat-input">Твой ответ</label><input id="stat-input" required maxlength="100" autocomplete="off" inputmode="${q.format==='sequence'?'text':'decimal'}" placeholder="${q.format==='sequence'?'Например: 1 2 2 3':'Введи число'}">`;
+  shell(`${top()}<div class="question-area stat-question-area"><p class="eyebrow">${step===4?'Итоговое испытание':statRanks[stage-1][step]}</p><h2 class="power-question">${esc(q.question)}</h2>${data?`<p class="muted stat-tap-help">${tapSequence?'Нажимай числа в нужном порядке. Нажми выбранное число ещё раз, чтобы вернуть его.':'Отмечай использованные числа нажатием. Повторное нажатие отменяет отметку.'}</p>`:''}${renderStimulus(q,true)}${data&&!tapSequence?'<button type="button" class="secondary stat-clear-marks" id="stat-clear-marks">Снять отметки</button>':''}<form id="stat-answer">${field}<button type="submit" class="wide">Проверить</button></form><button type="button" class="secondary wide" id="stat-hint" ${state.hint_step>=2?'disabled':''}>${state.hint_step===1?'Показать похожий пример':'Нужна подсказка?'}</button>${state.hint?`<div class="notice"><strong>Подсказка</strong><p>${esc(state.hint)}</p>${state.example?`<strong>Похожий пример</strong><p>${esc(state.example)}</p>`:''}<small>Ответ не будет считаться самостоятельным.</small></div>`:''}</div>`);
   bind('stat-rank',drawRank);bind('stat-hint',()=>request('hint'));
   const form=el.querySelector('#stat-answer'),input=el.querySelector('#stat-input');
-  if(draft.value!==null){if(q.format==='plot'){[...form.querySelectorAll('select')].forEach((sel,i)=>sel.value=draft.value[i]??'');updatePlot(form,q);}else if(q.format==='choice'){[...form.querySelectorAll('input')].forEach(b=>b.checked=b.value===draft.value);}else input.value=draft.value;}
-  form.oninput=()=>{draft.value=q.format==='plot'?[...form.querySelectorAll('select')].map(s=>s.value):q.format==='choice'?form.querySelector('input:checked')?.value??null:input.value;if(q.format==='plot')updatePlot(form,q);};
+  function paintTokens(){
+   if(!data)return;
+   el.querySelectorAll('[data-data-index]').forEach(b=>{const marked=draft.picks.includes(Number(b.dataset.dataIndex));b.setAttribute('aria-pressed',String(marked));b.classList.toggle('marked',marked);});
+   if(tapSequence){const box=form.querySelector('.stat-selected');box.innerHTML=draft.picks.length?draft.picks.map((i)=>`<button type="button" class="stat-picked" data-picked="${i}" aria-label="Вернуть число ${esc(data[i])}">${esc(data[i])}</button>`).join(''):'<span class="muted">Выбери числа по порядку</span>';box.querySelectorAll('[data-picked]').forEach(b=>b.onclick=()=>{draft.picks=toggleIndex(draft.picks,Number(b.dataset.picked),data.length);paintTokens();});form.querySelector('#stat-selected-count').textContent=draft.picks.length+' / '+data.length;form.querySelector('button[type=submit]').disabled=draft.picks.length!==data.length;form.querySelector('#stat-undo').disabled=!draft.picks.length;form.querySelector('#stat-reset').disabled=!draft.picks.length;}
+  }
+  if(data){el.querySelectorAll('[data-data-index]').forEach(b=>b.onclick=()=>{draft.picks=toggleIndex(draft.picks,Number(b.dataset.dataIndex),data.length);paintTokens();});bind('stat-undo',()=>{draft.picks=draft.picks.slice(0,-1);paintTokens();});bind('stat-reset',()=>{draft.picks=[];paintTokens();});bind('stat-clear-marks',()=>{draft.picks=[];paintTokens();});paintTokens();}
+  if(draft.value!==null&&!tapSequence){if(q.format==='plot'){[...form.querySelectorAll('select')].forEach((sel,i)=>sel.value=draft.value[i]??'');updatePlot(form,q);}else if(q.format==='choice'){[...form.querySelectorAll('input')].forEach(b=>b.checked=b.value===draft.value);}else input.value=draft.value;}
+  form.oninput=()=>{draft.value=q.format==='plot'?[...form.querySelectorAll('select')].map(s=>s.value):q.format==='choice'?form.querySelector('input:checked')?.value??null:input?.value??null;if(q.format==='plot')updatePlot(form,q);};
   if(q.format==='plot')form.onchange=()=>{draft.value=[...form.querySelectorAll('select')].map(s=>s.value);updatePlot(form,q);};
-  const readAnswer=()=>q.format==='choice'?form.querySelector('input:checked')?.value:q.format==='plot'?[...form.querySelectorAll('select')].map(s=>s.value).join(' '):input.value.trim();
-  form.onsubmit=e=>{e.preventDefault();if(busy)return;let answer=readAnswer();if(!answer||!form.checkValidity())return;if(q.format==='number'&&!/^[+-]?\d{1,8}([.,]\d{1,8})?$/.test(answer)){error('Введи целое число или десятичную дробь.');return;}if(q.format==='sequence'&&!/^\d+(?:[\s,;]+\d+)*$/.test(answer)){error('Запиши числа через пробел.');return;}request('answer',answer);};
+  const readAnswer=()=>q.format==='choice'?form.querySelector('input:checked')?.value:q.format==='plot'?[...form.querySelectorAll('select')].map(s=>s.value).join(' '):tapSequence?selectedValues(data,draft.picks):input.value.trim();
+  form.onsubmit=e=>{e.preventDefault();if(busy)return;let answer=readAnswer();if(!answer||!form.checkValidity()||(tapSequence&&draft.picks.length!==data.length))return;if(q.format==='number'&&!/^[+-]?\d{1,8}([.,]\d{1,8})?$/.test(answer)){error('Введи целое число или десятичную дробь.');return;}if(q.format==='sequence'&&!/^\d+(?:[\s,;]+\d+)*$/.test(answer)){error('Запиши числа через пробел.');return;}request('answer',answer);};
   if(input&&matchMedia('(pointer:fine)').matches)input.focus({preventScroll:true});
  }
  function drawFeedback(){
