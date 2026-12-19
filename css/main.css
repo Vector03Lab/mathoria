@@ -50,3 +50,37 @@
 @media(min-width:1280px){.pet-dock{position:fixed;right:8px;bottom:12px;flex-direction:column;max-width:calc((100vw - 920px)/2 - 14px);padding:0;align-items:flex-end;min-height:0}.pet-dock .fox{width:min(188px,calc((100vw - 920px)/2 - 14px));height:auto;aspect-ratio:1}.pet-dock .fox-bubble{max-width:100%;align-self:flex-end}}
 @media(max-width:600px){.pet-dock{min-height:110px;max-width:100%;padding:0 16px 8px}.pet-dock .fox{width:112px;height:112px}.pet-dock .fox-bubble{max-width:min(160px,calc(100vw - 160px))}}
 @media(prefers-reduced-motion:reduce){.pet-dock .fox{animation:none!important;transition:none!important}}.page-hidden .pet-dock .fox{animation-play-state:paused!important}
+
+/* v0.08 — compact skills ladder, data representations, rest stop */
+.stat-steps{display:grid;gap:10px;margin-top:20px;text-align:left}
+.stat-step{display:flex;align-items:center;gap:12px;text-align:left;background:#f4effa;color:#433470;border:1px solid #ded5ef;padding:14px;min-height:68px}
+.stat-step.current{background:#57418b;color:white;border-color:#57418b}
+.stat-step.done{background:#e8f4ed;color:#295d4b;border-color:#c6dfd0}
+.stat-step:disabled{opacity:.76;color:#625a75}
+.stat-step-mark{font-size:19px;flex:none;width:25px;text-align:center}
+.stat-step small{margin-top:3px;font-size:13px;font-weight:400}
+.stat-question-area{max-width:580px}.stat-question-area .power-question{text-align:left;line-height:1.45;font-size:clamp(19px,3.5vw,25px);margin:12px 0 18px}
+.stat-track{grid-template-columns:repeat(var(--stat-total),minmax(0,1fr))}
+.stat-data{display:flex;gap:7px;flex-wrap:wrap;background:#f2eef9;padding:12px;border-radius:12px;margin:12px 0}
+.stat-data span{display:grid;place-items:center;background:white;min-width:32px;height:36px;font-weight:650;border:1px solid #e6deee;border-radius:7px;font-variant-numeric:tabular-nums}
+.stat-table-wrap{overflow-x:auto;margin:12px 0;border:1px solid #ded6ea;border-radius:12px}
+.stat-table{width:100%;border-collapse:collapse;table-layout:auto;font-variant-numeric:tabular-nums}
+.stat-table td,.stat-table th{padding:10px 7px;text-align:center;border-bottom:1px solid #e6e0ed;border-right:1px solid #e6e0ed;font-size:16px}
+.stat-table th{background:#f2eef9;text-align:left;font-size:13px;min-width:74px}
+.stat-table tr:last-child td,.stat-table tr:last-child th{border-bottom:0}.stat-table td:last-child{border-right:0}
+.stat-missing{color:#57418b;background:#eee8f7;padding:3px 8px;border-radius:6px}
+.stat-graph{width:100%;height:auto;max-height:320px;border:1px solid #e3dceb;border-radius:12px;background:white;margin:10px 0;color:#483d59}
+.stat-graph text{fill:currentColor;font-size:11px;font-family:system-ui,sans-serif}.stat-axis-label{font-weight:650}.stat-gridline{stroke:#e9e4ef;stroke-width:1}.stat-axes{stroke:#625a75;stroke-width:1.5;fill:none}
+.stat-plot-selects{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}.stat-plot-selects label{margin:0;font-size:14px}.stat-plot-selects select{padding:8px 4px;margin-top:4px;text-align:center}
+.stat-choices{display:grid;gap:8px;margin:12px 0}.stat-choices label{display:flex;align-items:center;gap:10px;margin:0;border:1px solid #e1dceb;background:#faf9fd;padding:10px 12px;border-radius:12px;cursor:pointer;font-weight:500}.stat-choices label:has(input:checked){border-color:#57418b;background:#eee8f7}.stat-choices input[type=radio]{width:20px;height:20px;min-height:0;flex:none;accent-color:#57418b;margin:0}.stat-choices .formula-block{margin:0;padding:0;background:transparent;border:0}.stat-choices .formula-scroll{padding:0}.stat-choices .katex-display{margin:0}.stat-choices label>span{min-width:0;flex:1}
+.stat-result-actions{max-width:480px;margin:12px auto}
+.rest-stop{max-width:590px;margin:18px auto;padding:18px;background:linear-gradient(145deg,#faf5eb,#fffdfa 55%);border:1px solid #e9ddc9;border-radius:20px;color:#41364c}
+.rest-hero{display:flex;gap:12px;align-items:center}.rest-hero img{width:90px;height:90px;object-fit:contain;user-select:none;-webkit-tap-highlight-color:transparent}.rest-hero h3{font-size:23px;margin:0 0 5px}.rest-hero p{margin:0;line-height:1.4}.rest-privacy{font-size:12px;margin:6px 0 14px;line-height:1.5}
+.rest-form fieldset{border:0;padding:0;margin:0 0 18px;min-width:0}.rest-form legend{font-size:15px;font-weight:650;line-height:1.4;margin-bottom:9px}
+.rest-options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.rest-options label{margin:0;position:relative;cursor:pointer;min-width:0;display:flex}.rest-options input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.rest-options label>span{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;border:1px solid #e7dece;background:white;border-radius:10px;padding:8px 3px;min-height:78px;text-align:center}.rest-options b{font-size:25px;font-weight:400;line-height:1.1}.rest-options label>span>span{font-size:11px;font-weight:500;line-height:1.25;overflow-wrap:anywhere}
+.rest-options input:checked+span{background:#f1eafa;border-color:#57418b;box-shadow:inset 0 0 0 1px #57418b}.rest-options input:focus-visible+span{outline:3px solid #397d68;outline-offset:2px}
+.rest-options label:hover>span{border-color:#957ec4}.rest-error:empty{display:none}.rest-thanks{max-width:590px;margin:12px auto;padding:16px;border-radius:12px;background:#f2eef9;text-align:center;color:#57418b}
+#teacher-rest select{width:auto;max-width:100%}.rest-report{border-top:1px solid #e4dfee;padding:14px 0}.rest-report .muted{font-size:12px}.rest-metric{margin:9px 0;font-size:14px}.rest-bar{height:8px;background:#eeeaf4;border-radius:9px;overflow:hidden;margin-top:4px}.rest-bar i{display:block;height:100%;background:#6eaa91;border-radius:9px}
+@media(max-width:420px){.rest-stop{padding:12px}.rest-hero img{width:70px;height:70px}.rest-options{gap:3px}.rest-options label>span{padding:7px 2px;min-height:84px}.rest-options b{font-size:21px}.rest-options label>span>span{font-size:10px}.stat-table th{font-size:11px;min-width:68px}.stat-table td{font-size:14px;padding:8px 4px}}
+.stat-lesson{text-align:left;background:#f2eef9;border-radius:12px;padding:14px;margin:14px 0;color:#463573}.stat-lesson h3{margin:0 0 7px;font-size:16px}.stat-lesson p{margin:0;line-height:1.55}

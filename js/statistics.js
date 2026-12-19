@@ -1,0 +1,134 @@
+import {call} from './api.js?v=004b';
+import {stages} from './rules.js?v=004b';
+import {templates,templateIndex,pathD,emblem} from './path.js?v=004b';
+import {adventures} from './adventures.js?v=004b';
+import {renderFormula} from './math-view.js?v=004c';
+import {petReact} from './pet.js?v=007';
+import {mountReflection} from './reflection.js?v=008';
+export const statRoute='algebra-2-4';
+export const statRanks=[
+ ['Вариационные ряды','Выборка и совокупность','Упорядочиваем данные','Варианты и объём выборки'],
+ ['Абсолютная частота','Считаем повторения','Читаем частоты','Находим пропуск'],
+ ['Относительная частота','Доля и дробь','Десятичные дроби и проценты','Связь доли и частоты'],
+ ['Сбор и представление данных','Из ряда в таблицу','Читаем данные по условию','Обновляем таблицу'],
+ ['Таблица частот','Проверяем объём выборки','Связываем частоты и проценты','Ищем несогласованные данные'],
+ ['Полигон частот','Читаем координаты','Строим полигон','Анализируем полигон'],
+ ['Анализ информации','Доля по условию','Сравнение частот','Обоснованные выводы'],
+ ['Комплексные задачи','Выборки и частоты','Таблицы и графики','Интерпретация данных']
+];
+const statLessons=[
+ ['Генеральная совокупность — все объекты исследования. Выборка — часть этих объектов. Например, 10 случайно выбранных учеников из параллели — выборка.','В вариационном ряду числа записывают по неубыванию. Например, 3, 1, 3, 2 превращаются в 1, 2, 3, 3.','В выборке 1, 2, 2, 4 объём равен 4, а различных вариант три: 1, 2, 4.'],
+ ['Абсолютная частота показывает, сколько раз встретилась варианта. В ряду 1, 3, 3, 4 частота числа 3 равна 2.','Чтобы найти общий объём выборки, сложи все абсолютные частоты. Например, 2 + 3 + 4 = 9.','Чтобы восстановить пропущенную частоту, вычти известные частоты из объёма. Например, 10 − 2 − 5 = 3.'],
+ ['Относительная частота — доля наблюдений с нужным значением. Если подходящих наблюдений 3 из 12, раздели 3 на 12.','Относительная частота 0,25 означает 25%. Чтобы получить процент, умножь долю на 100.','Если всего 20 наблюдений, а доля равна 30%, абсолютная частота равна 20 · 0,3 = 6.'],
+ ['Собери значения в таблицу: для каждой варианты посчитай её повторения. Например, из 1, 1, 2 получаем частоты 2 и 1.','Чтобы найти число наблюдений, подходящих под условие, выбери нужные варианты и сложи их частоты.','Если добавились 2 наблюдения со значением 5, увеличь только частоту варианты 5 на 2.'],
+ ['Сумма абсолютных частот должна равняться объёму выборки. Например, 4 + 5 + 2 = 11, а не 10.','Сумма относительных частот равна 1, или 100%. Доля 20% при объёме 10 соответствует частоте 2.','Для каждой варианты проверяй соответствие частоты и доли. Например, при 20 наблюдениях частота 4 соответствует 20%.'],
+ ['На полигоне горизонтальная ось показывает варианты, вертикальная — их частоты. Точка (2; 5) означает 5 наблюдений со значением 2.','Поставь точки по данным таблицы. Например, для варианты 3 с частотой 4 отметь (3; 4), затем соедини соседние точки.','Высоты всех точек дают абсолютные частоты. Их сумма равна объёму выборки.'],
+ ['Найди подходящие варианты, сложи их частоты и раздели на объём. Например, 6 из 20 — это 30%.','Сравни частоты, а не сами варианты. Если частоты 7 и 4, разница равна 3.','Вывод должен следовать из данных. Выборка не позволяет утверждать, что все другие группы обязательно дадут такой же результат.'],
+ ['Перечитай данные: определи объём, варианты, абсолютные и относительные частоты.','Сверяй таблицы с графиками: каждой варианте соответствует одна частота. Проверяй суммы.','Отвечай на поставленный вопрос: сравнивай частоты, доли и реальные ограничения выборки.']
+];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const needFor=(s,step)=>step===4?stages[s-1][1]:3;
+const resumeKey=id=>'mathoria.power.resume.'+id+'.'+statRoute;
+const routeKey=id=>'mathoria.route.'+id;
+const points=templates[templateIndex(statRoute,Object.values(adventures).flat().map(a=>a.id))].map(([x,y])=>[x,9+(y-8)*78/83]);
+const validInt=n=>Number.isInteger(n)&&n>=0&&n<=100;
+function graphMarkup({x=[],f=[],max},interactive=false){
+ if(x.length!==4||!x.every(validInt)||(!interactive&&(f.length!==4||!f.every(validInt))))return '';
+ const upper=interactive?Number(max):Math.max(...f)+1;
+ if(!Number.isInteger(upper)||upper<1||upper>30)return '';
+ const W=350,H=222,L=40,R=22,T=18,B=42,dx=(W-L-R)/(x.length-1),dy=(H-T-B)/upper;
+ const px=i=>L+i*dx,py=n=>H-B-n*dy;
+ const vgrid=x.map((v,i)=>`<line x1="${px(i)}" x2="${px(i)}" y1="${T}" y2="${H-B}" class="stat-gridline"/><text x="${px(i)}" y="${H-B+17}" text-anchor="middle">${v}</text>`).join('');
+ const hgrid=Array.from({length:upper+1},(_,i)=>`<line x1="${L}" x2="${W-R}" y1="${py(i)}" y2="${py(i)}" class="stat-gridline"/><text x="${L-8}" y="${py(i)+4}" text-anchor="end">${i}</text>`).join('');
+ return `<svg class="stat-graph" viewBox="0 0 ${W} ${H}" role="img" aria-label="${interactive?'Поле построения полигона':'Полигон частот'}"><text x="${L}" y="11" class="stat-axis-label">Частота</text>${hgrid}${vgrid}<path class="stat-axes" d="M${L} ${T}V${H-B}H${W-R+8}"/><text x="${W-R}" y="${H-7}" text-anchor="end" class="stat-axis-label">Варианта</text><g class="stat-polyline">${interactive?'':polyline(f)}</g></svg>`;
+ function polyline(values){return `<polyline points="${values.map((v,i)=>px(i)+','+py(v)).join(' ')}" fill="none" stroke="#57418b" stroke-width="2.8"/>${values.map((v,i)=>`<circle cx="${px(i)}" cy="${py(v)}" r="4.5" fill="#57418b"/>`).join('')}`;}
+}
+export function renderStimulus(q){
+ const data=q?.stimulus??{};let html='';
+ if(Array.isArray(data.data))html+=`<div class="stat-data" aria-label="Данные выборки">${data.data.map(n=>`<span>${esc(n)}</span>`).join('')}</div>`;
+ if(data.table){const table=data.table, rows=[['Варианта',table.x],['Частота',table.f],...(Array.isArray(table.r)?[['Частота, %',table.r]]:[])];html+=`<div class="stat-table-wrap"><table class="stat-table"><tbody>${rows.map(([name,arr])=>`<tr><th scope="row">${name}</th>${arr.map(n=>`<td>${n===null?'<strong class="stat-missing">?</strong>':esc(n)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;}
+ if(data.graph)html+=graphMarkup(data.graph);
+ return html;
+}
+function optionsMarkup(q){return `<div class="stat-choices">${(q.options??[]).map((o,i)=>`<label><input type="radio" name="stat-choice" value="${i+1}" required><span>${o.formula?renderFormula(o.formula):esc(o.text)}</span></label>`).join('')}</div>`;}
+function plotMarkup(q){
+ const p=q.stimulus.plot;
+ return `<div class="stat-plot">${graphMarkup(p,true)}<div class="stat-plot-selects">${p.x.map((x,i)=>`<label>${esc(x)}<select data-point="${i}" aria-label="Частота варианты ${esc(x)}" required><option value="">?</option>${Array.from({length:p.max+1},(_,n)=>`<option value="${n}">${n}</option>`).join('')}</select></label>`).join('')}</div><p class="muted">Выбери высоты; точки соединятся автоматически.</p></div>`;
+}
+function updatePlot(box,q){
+ const vals=[...box.querySelectorAll('[data-point]')].map(x=>x.value===''?null:Number(x.value));
+ const x=i=>40+i*(350-40-22)/3, y=n=>180-n*(222-18-42)/q.stimulus.plot.max;
+ const segments=vals.map((v,i)=>i&&v!==null&&vals[i-1]!==null?`<line x1="${x(i-1)}" y1="${y(vals[i-1])}" x2="${x(i)}" y2="${y(v)}" stroke="#57418b" stroke-width="2.8"/>`:'').join('');
+ box.querySelector('.stat-polyline').innerHTML=segments+vals.map((v,i)=>v===null?'':`<circle cx="${x(i)}" cy="${y(v)}" r="4.5" fill="#57418b"/>`).join('');
+}
+export function correctMarkup(r){
+ const q=r.question??{};
+ if(q.format==='choice'){const o=q.options?.[Number(r.answer)-1];return o?.formula?renderFormula(o.formula):`<strong>${esc(o?.text??r.answer)}</strong>`;}
+ if(q.format==='plot')return graphMarkup({x:q.stimulus.plot.x,f:String(r.answer).split(' ').map(Number)});
+ return `<strong>${esc(String(r.answer).replace('.',','))}</strong>`;
+}
+export async function statistics(el,back,profileId,resume=null){
+ let progress={stage:1,step:1},stage=1,step=1,state=null,busy=false,active=true,view='map',draft=null;
+ el.onkeydown=e=>{if(e.key==='Enter'&&e.repeat)e.preventDefault();};
+ const alive=()=>active&&el.isConnected;
+ const setResume=()=>{try{sessionStorage.setItem(resumeKey(profileId),String(stage));sessionStorage.setItem(routeKey(profileId),statRoute);}catch{}};
+ const clearResume=()=>{try{sessionStorage.removeItem(resumeKey(profileId));sessionStorage.removeItem(routeKey(profileId));}catch{}};
+ const stop=()=>{active=false;clearResume();back();};
+ const bind=(id,fn)=>{const b=el.querySelector('#'+id);if(b)b.onclick=fn;};
+ function shell(body){if(alive())el.innerHTML=`<section class="panel power-shell stat-shell">${body}<p id="stat-status" class="error power-status" role="alert"></p></section>`;}
+ function error(msg){const n=el.querySelector('#stat-status');if(n)n.textContent=msg;}
+ function lock(on){el.querySelectorAll('button,input,select').forEach(b=>{if(on){b.dataset.wasDisabled=String(b.disabled);b.disabled=true;}else if(b.dataset.wasDisabled!==undefined){b.disabled=b.dataset.wasDisabled==='true';delete b.dataset.wasDisabled;}});}
+ async function request(action,answer=null){
+  if(busy||!alive())return;busy=true;lock(true);
+  try{
+   const r=await call('mathoria_statistics',{p_action:action,p_stage:action==='status'?null:stage,p_step:action==='status'?null:step,p_attempt:state?.id??null,p_question:state?.question?.id??null,p_answer:answer});
+   if(!alive())return;progress={stage:Number(r.stage),step:Number(r.step)};
+   if(action==='status'){if(resume&&resume<=Math.min(progress.stage,8)){stage=resume;resume=null;drawRank();}else drawMap();return;}
+   state=r;
+   if(action==='answer'&&r.receipt){drawFeedback();try{petReact(r.receipt.correct?'right':'wrong');}catch{}}
+   else if(r.finished)drawResult();else drawQuestion();
+  }catch(e){if(alive())error(e.message||'Не удалось связаться с сервером.');}finally{busy=false;if(alive())lock(false);}
+ }
+ function drawMap(){
+  view='map';state=null;clearResume();const completed=Math.min(8,progress.stage-1);
+  shell(`<div class="row spread"><button class="secondary" id="stat-back">← Приключения</button><span class="muted">Алгебра · II четверть</span></div><h2 class="route-title">Статистика</h2><div class="route-summary"><strong>${completed===8?'Приключение пройдено!':`Пройдено ${completed} из 8`}</strong><div class="route-progress"><i style="width:${completed/8*100}%"></i></div><span class="muted">Три учебные ступени и итоговое испытание в каждой лиге</span></div><div class="journey-map"><svg class="journey-trail" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><path d="${pathD(points)}" class="trail-shadow"/><path d="${pathD(points)}" class="trail-main"/>${completed>0?`<path d="${pathD(points.slice(0,Math.min(8,completed+1)))}" class="trail-done"/>`:''}</svg>${points.map(([x,y],i)=>{const s=i+1,kind=s<progress.stage?'done':s===progress.stage?'current':'locked';return `<button class="map-node ${kind}" style="--x:${x}%;--y:${y}%" data-stage="${s}" ${kind==='locked'?'disabled':''} ${kind==='current'?'aria-current="step"':''} aria-label="${stages[i][0]} ${statRanks[i][0]}"><span class="node-emblem">${emblem(i)}<span class="node-mark">${kind==='done'?'✓':kind==='current'?'▶':'🔒'}</span></span><span class="node-name">${stages[i][0]}</span>${kind==='current'?'<span class="node-cta">Начать</span>':''}</button>`;}).join('')}</div>`);
+  bind('stat-back',stop);el.querySelectorAll('[data-stage]:not(:disabled)').forEach(b=>b.onclick=()=>{stage=Number(b.dataset.stage);drawRank();});
+ }
+ function drawRank(){
+  view='rank';state=null;setResume();const review=stage<progress.stage,stepNow=review?5:progress.step;
+  shell(`<button class="secondary" id="stat-map">← К карте</button><div class="level-intro stat-rank">${emblem(stage-1)}<h2>${stages[stage-1][0]}</h2><p>${statRanks[stage-1][0]}</p><p class="muted">Сначала освоим навыки, затем пройдём итоговое испытание.</p><div class="stat-steps">${[1,2,3,4].map(s=>`<button class="stat-step ${s===stepNow?'current':s<stepNow?'done':''}" data-step="${s}" ${s>stepNow?'disabled':''}><span class="stat-step-mark">${s<stepNow?'✓':s===stepNow?'▶':'🔒'}</span><span><strong>${s===4?'Итоговое испытание':statRanks[stage-1][s]}</strong><small>${s===4?needFor(stage,s)+' из 10 самостоятельно':'3 из 4 самостоятельно'}${s<stepNow?' · повторить':''}</small></span></button>`).join('')}</div></div>`);
+  bind('stat-map',drawMap);el.querySelectorAll('[data-step]:not(:disabled)').forEach(b=>b.onclick=()=>{step=Number(b.dataset.step);drawIntro();});
+ }
+ function drawIntro(){
+  view='intro';state=null;const total=step===4?10:4,need=needFor(stage,step);
+  shell(`<button class="secondary" id="stat-rank">← К лиге</button><div class="level-intro"><p class="eyebrow">${stages[stage-1][0]} · ${step===4?'Итоговое испытание':'Ступень '+step+' из 3'}</p><h2>${step===4?'Проверим знания':statRanks[stage-1][step]}</h2><div class="intro-goal"><span>Самостоятельных решений для прохождения</span><strong>${need} <small>из ${total}</small></strong></div>${step<4?`<div class="stat-lesson"><h3>Вспомним правило</h3><p>${esc(statLessons[stage-1][step-1])}</p></div>`:''}<p>Время не ограничено. Подсказки помогают учиться, но ответ с подсказкой не считается самостоятельным.</p><button class="wide" id="stat-start">Начать / продолжить →</button></div>`);
+  bind('stat-rank',drawRank);bind('stat-start',()=>request('start'));
+ }
+ function dots(){return `<div class="answer-track stat-track" style="--stat-total:${state.total}">${Array.from({length:state.total},(_,i)=>{const m=state.marks[i];return `<span class="${m==='ok'?'good':m==='hint'?'hint':m==='error'?'error':''}" title="${m==='ok'?'Самостоятельно верно':m==='hint'?'Верно с подсказкой':m==='error'?'Ошибка':'Нет ответа'}">${m==='ok'?'✓':m==='hint'?'':m==='error'?'×':'·'}</span>`;}).join('')}</div>`;}
+ function top(){return `<div class="row spread"><button class="secondary" id="stat-rank">← К лиге</button><span class="level-chip">${emblem(stage-1)} ${stages[stage-1][0]}</span></div><div class="question-progress"><strong>${state.marks.filter(m=>m==='ok').length} / ${needFor(stage,step)} самостоятельно</strong><span class="muted">${state.marks.length} из ${state.total}</span></div>${dots()}`;}
+ function drawQuestion(){
+  view='question';const q=state.question;if(!q){drawRank();return;}if(draft?.id!==q.id)draft={id:q.id,value:null};
+  const field=q.format==='choice'?optionsMarkup(q):q.format==='plot'?plotMarkup(q):`<label for="stat-input">Твой ответ</label><input id="stat-input" required maxlength="100" autocomplete="off" inputmode="${q.format==='sequence'?'text':'decimal'}" placeholder="${q.format==='sequence'?'Например: 1 2 2 3':'Введи число'}">`;
+  shell(`${top()}<div class="question-area stat-question-area"><p class="eyebrow">${step===4?'Итоговое испытание':statRanks[stage-1][step]}</p><h2 class="power-question">${esc(q.question)}</h2>${renderStimulus(q)}<form id="stat-answer">${field}<button type="submit" class="wide">Проверить</button></form><button type="button" class="secondary wide" id="stat-hint" ${state.hint_step>=2?'disabled':''}>${state.hint_step===1?'Показать похожий пример':'Нужна подсказка?'}</button>${state.hint?`<div class="notice"><strong>Подсказка</strong><p>${esc(state.hint)}</p>${state.example?`<strong>Похожий пример</strong><p>${esc(state.example)}</p>`:''}<small>Ответ не будет считаться самостоятельным.</small></div>`:''}</div>`);
+  bind('stat-rank',drawRank);bind('stat-hint',()=>request('hint'));
+  const form=el.querySelector('#stat-answer'),input=el.querySelector('#stat-input');
+  if(draft.value!==null){if(q.format==='plot'){[...form.querySelectorAll('select')].forEach((sel,i)=>sel.value=draft.value[i]??'');updatePlot(form,q);}else if(q.format==='choice'){[...form.querySelectorAll('input')].forEach(b=>b.checked=b.value===draft.value);}else input.value=draft.value;}
+  form.oninput=()=>{draft.value=q.format==='plot'?[...form.querySelectorAll('select')].map(s=>s.value):q.format==='choice'?form.querySelector('input:checked')?.value??null:input.value;if(q.format==='plot')updatePlot(form,q);};
+  if(q.format==='plot')form.onchange=()=>{draft.value=[...form.querySelectorAll('select')].map(s=>s.value);updatePlot(form,q);};
+  const readAnswer=()=>q.format==='choice'?form.querySelector('input:checked')?.value:q.format==='plot'?[...form.querySelectorAll('select')].map(s=>s.value).join(' '):input.value.trim();
+  form.onsubmit=e=>{e.preventDefault();if(busy)return;let answer=readAnswer();if(!answer||!form.checkValidity())return;if(q.format==='number'&&!/^[+-]?\d{1,8}([.,]\d{1,8})?$/.test(answer)){error('Введи целое число или десятичную дробь.');return;}if(q.format==='sequence'&&!/^\d+(?:[\s,;]+\d+)*$/.test(answer)){error('Запиши числа через пробел.');return;}request('answer',answer);};
+  if(input&&matchMedia('(pointer:fine)').matches)input.focus({preventScroll:true});
+ }
+ function drawFeedback(){
+  view='feedback';const r=state.receipt;
+  shell(`${top()}<div class="question-area feedback-area"><div class="feedback-symbol ${r.correct?'positive':'neutral'}">${r.correct?'✓':'↻'}</div><h2>${r.correct?'Правильно!':'Разберёмся вместе'}</h2>${r.correct?`<p>${r.independent?'Самостоятельное решение засчитано.':'Верно, с подсказкой.'}</p>`:`<p>Правильный ответ:</p>${correctMarkup(r)}`}<p class="notice">${esc(r.explanation)}</p><button class="wide" id="stat-next">${state.finished?'Посмотреть результат':'Следующее задание →'}</button></div>`);
+  bind('stat-rank',drawRank);bind('stat-next',()=>{if(state.finished)drawResult();else drawQuestion();});el.querySelector('#stat-next').focus({preventScroll:true});
+ }
+ function drawResult(){
+  view='result';const passed=state.passed,total=state.total,count=state.marks.filter(m=>m==='ok').length,final=step===4;
+  shell(`<button class="secondary" id="stat-rank">← К лиге</button><div class="level-intro result-view">${final?emblem(stage-1):''}<h2>${passed?(final?'Лига пройдена!':'Ступень освоена!'):'Попытка завершена'}</h2>${dots()}<div class="intro-goal"><span>Самостоятельных решений</span><strong>${count} <small>из ${total}</small></strong></div><p>${passed?'Твой прогресс сохранён.':`До прохождения не хватает ${Math.max(0,needFor(stage,step)-count)} самостоятельных решений. Попробуй снова.`}</p></div>${final?'<div id="stat-rest"></div>':''}<div class="stat-result-actions"><button class="wide" id="stat-continue">${passed?(final?'К карте приключения':'К следующей ступени'):'Попробовать снова'}</button>${passed?'<button class="secondary wide" id="stat-repeat">Повторить</button>':''}<button class="secondary wide" id="stat-map">К карте приключения</button></div>`);
+  if(final)mountReflection(el.querySelector('#stat-rest'),statRoute,stage);
+  bind('stat-rank',drawRank);bind('stat-map',drawMap);bind('stat-repeat',()=>request('restart'));bind('stat-continue',()=>passed?(final?drawMap():drawRank()):request('restart'));
+ }
+ shell('<button class="secondary" id="stat-back">← Приключения</button><p>Загрузка карты…</p><button class="secondary" id="stat-retry">Повторить загрузку</button>');bind('stat-back',stop);bind('stat-retry',()=>request('status'));await request('status');
+}
