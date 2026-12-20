@@ -98,3 +98,10 @@
 - Для долей сервер проверяет десятичные дроби с точкой или запятой и равносильные обыкновенные дроби; в процентных заданиях допускает знак %, не смешивая долю с процентом.
 - В статистической части задач дня добавлены оба формата и правдоподобные варианты ответов.
 - Сохранены существующие уровни, прогресс, данные и незавершённые попытки.
+
+## v0.11b
+- Unique filenames for interconnected changed frontend modules and CSS: prevent cached v0.10 / v0.11 copies being mixed with v0.11a.
+- Render visible startup error with reload instead of blank app if an import fails.
+- Pet room left pose uses the original sprite intact; right pose mirrors the tail layer only, with pose-synchronized layers for head/ear/feeding reactions.
+- Arcade server status errors shown in the menu.
+- Test real entry module and callbacks with mocked DOM and RPC: home arcade, game, pet room, two tail toggles, play-to-arcade and return.
