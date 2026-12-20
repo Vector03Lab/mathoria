@@ -60,7 +60,7 @@ export function openArcade(el,back,fromRoom=false){
  function menu(){
   if(!alive()||busy)return;
   view='menu';clear();
-  shell(`<h2>Прямые</h2><div class="arcade-menu-preview"><canvas id="arcade-example" width="640" height="400" aria-label="Пример расположения прямых"></canvas></div><div class="arcade-menu-stats"><strong id="arcade-best">${bestLabel()}</strong><span id="arcade-reward">${rewardLabel()}</span></div><p>3 жизни. Определи взаимное расположение прямых, даже если их видимые части не соприкасаются. На первый вопрос — 10 секунд. К 70-му вопросу — 1,5 секунды, со 100-го — 1 секунда.</p><p class="muted">+1 за ответ · +10 за каждые 5 подряд · +20 вместо +10 за каждые 10 подряд.</p><button id="arcade-start" class="wide">Играть</button>`);
+  shell(`<h2>Прямые</h2><div class="arcade-menu-preview"><canvas id="arcade-example" width="640" height="400" aria-label="Пример расположения прямых"></canvas></div><div class="arcade-menu-stats"><strong id="arcade-best">${bestLabel()}</strong><span id="arcade-reward">${rewardLabel()}</span></div><p>3 жизни. Определи взаимное расположение прямых, даже если их видимые части не соприкасаются.</p><p class="muted">+1 за ответ · +10 за каждые 5 подряд · +20 вместо +10 за каждые 10 подряд.</p><button id="arcade-start" class="wide">Играть</button>`);
   drawLines(el.querySelector('#arcade-example'),example);bind('arcade-start',start);
  }
  async function loadStatus(){
