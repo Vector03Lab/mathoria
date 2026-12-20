@@ -23,41 +23,83 @@ const pause=()=>new Promise(resolve=>setImmediate(resolve));
 async function waitFor(selector){for(let i=0;i<30;i++){let el=document.querySelector(selector);if(el)return el;await pause();}throw Error('Missing '+selector);}
 test('startup uses unique, present module and stylesheet paths',()=>{
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
- assert.match(html,/main-011b\.js/);assert.match(html,/main-011b\.css/);assert.match(html,/Не удалось загрузить Mathoria/);
+ assert.match(html,/main-012\.js/);assert.match(html,/main-012\.css/);assert.match(html,/Не удалось загрузить Mathoria/);
  for(const name of ['main','home','arcade','pet-room','break','powers','daily','statistics']){
-  const file=new URL('../js/'+name+'-011b.js',import.meta.url);assert.ok(existsSync(file));
+  const file=new URL('../js/'+name+(['main','arcade'].includes(name)?'-012.js':'-011b.js'),import.meta.url);assert.ok(existsSync(file));
   for(const m of readFileSync(file,'utf8').matchAll(/from ['"](\.\/[^'"]+)['"]/g))assert.ok(existsSync(new URL(m[1].split('?')[0],file)),m[1]);
  }
 });
-test('fresh student startup, arcade routes, pet interactions and game result',async()=>{
- const body=new Element('body');globalThis.document={body,compatMode:'CSS1Compat',hidden:false,querySelector:s=>body.querySelector(s),createElement:t=>new Element(t),addEventListener(){}};
+test('fresh student startup, catalog from both entry points, 100-question run, timeouts, records and room',async()=>{
+ const body=new Element('body'),events=new Map();
+ globalThis.document={body,compatMode:'CSS1Compat',hidden:false,querySelector:s=>body.querySelector(s),createElement:t=>new Element(t),addEventListener(s,f){if(!events.has(s))events.set(s,new Set());events.get(s).add(f);},removeEventListener(s,f){events.get(s)?.delete(f);}};
+ const visibility=hidden=>{document.hidden=hidden;for(const f of events.get('visibilitychange')??[])f();};
+ let now=1000;Object.defineProperty(globalThis,'performance',{value:{now:()=>now},configurable:true});
+ const realSetInterval=globalThis.setInterval,realClearInterval=globalThis.clearInterval;
+ const ticks=new Map();
+ globalThis.setInterval=(fn,ms,...args)=>{if(ms!==50)return realSetInterval(fn,ms,...args);const token={};ticks.set(token,fn);return token;};
+ globalThis.clearInterval=token=>{if(ticks.has(token))ticks.delete(token);else realClearInterval(token);};
+ const timerTick=()=>{for(const fn of [...ticks.values()])fn();};
  body.innerHTML='<main id="app"></main><aside id="pet-dock"></aside>';
  globalThis.window=globalThis;globalThis.matchMedia=()=>({matches:true});globalThis.Image=class{};
  const storage=new Map([['mathoria.session.v1','fictional-token']]);globalThis.localStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};globalThis.sessionStorage=globalThis.localStorage;
- const calls=[];globalThis.fetch=async(url,opts)=>{const name=url.split('/').at(-1);const arg=JSON.parse(opts.body);calls.push([name,arg.p_action]);let r;
+ const calls=[];let best=0,runCount=0,submissions=[];const questions=()=>Array.from({length:60},()=>({lines:[[10,30,100,30],[20,90,150,90]]}));globalThis.fetch=async(url,opts)=>{const name=url.split('/').at(-1);const arg=JSON.parse(opts.body);calls.push([name,arg.p_action]);let r;
  if(name==='mathoria_profile')r={role:'student',id:'test-only',login:'test-student',class_name:'7Т'};
  else if(name==='mathoria_home')r={route:'algebra-2-4',stage:2,daily:{state:'not_started',streak:{current:0,best:0}},pet:{adopted:true}};
  else if(name==='mathoria_pet')r={adopted:true,age_days:0,food:1,bonus_today:false};
- else if(name==='mathoria_arcade'&&arg.p_action==='status')r={best:0,reward_today:false};
- else if(name==='mathoria_arcade'&&arg.p_action==='start')r={id:'mock-run',questions:Array.from({length:60},()=>({lines:[[10,30,100,30],[20,90,150,90]]}))};
- else if(name==='mathoria_arcade'&&arg.p_action==='finish')r={score:15,best:15,max_streak:5,earned:false,reward_today:false};
+ else if(name==='mathoria_arcade'&&arg.p_action==='status')r={best,reward_today:best>=30};
+ else if(name==='mathoria_arcade'&&arg.p_action==='start')r={id:'mock-run-'+(++runCount),questions:questions()};
+ else if(name==='mathoria_arcade'&&arg.p_action==='more'){assert.equal(arg.p_offset,60);r={questions:questions()};}
+ else if(name==='mathoria_arcade'&&arg.p_action==='finish'){
+  submissions.push(arg.p_answers);
+  let score=0,streak=0,max_streak=0;for(const choice of arg.p_answers){if(choice!==1){streak=0;continue;}streak++;max_streak=Math.max(max_streak,streak);score+=1+(streak%10===0?20:streak%5===0?10:0);}
+  best=Math.max(best,score);r={score,best,max_streak,earned:score>=30,reward_today:best>=30};
+ }
  else if(name==='mathoria_logout')r={ok:true};
  else throw Error('Unexpected mock RPC '+name+' '+arg.p_action);
  return {ok:true,json:async()=>r};};
  // Reuse the real entry module, not a reimplemented controller.
- await import('../js/main-011b.js');
+ await import('../js/main-012.js');
  try{
-  let arcade=await waitFor('#arcade');assert.equal(typeof arcade.onclick,'function');await pause();document.querySelector('#arcade').onclick();await waitFor('#arcade-start');await pause();
-  document.querySelector('#arcade-start').onclick();await waitFor('#arcade-choice-1');
-  for(let i=0;i<5;i++)document.querySelector('#arcade-choice-1').onclick();
-  assert.equal(document.querySelector('#arcade-score').textContent,15);document.querySelector('#arcade-back').onclick();await waitFor('#arcade-leave');
-  document.querySelector('#arcade-leave').onclick();await waitFor('#pet-room');await pause();document.querySelector('#pet-room').onclick();await waitFor('#room-fox');
+  let arcade=await waitFor('#arcade');assert.equal(typeof arcade.onclick,'function');await pause();document.querySelector('#arcade').onclick();await waitFor('#arcade-lines');await pause();
+  assert.equal(document.querySelector('#arcade-start'),null);assert.equal(document.querySelector('#arcade-best').textContent,'Личный рекорд: 0');
+  document.querySelector('#arcade-lines').onclick();await waitFor('#arcade-start');
+  document.querySelector('#arcade-back').onclick();await waitFor('#arcade-lines');
+  document.querySelector('#arcade-lines').onclick();document.querySelector('#arcade-start').onclick();await waitFor('#arcade-choice-1');
+  assert.equal(document.querySelector('#arcade-seconds').textContent,'10,0 с');
+  const answer=async(choice=1)=>{document.querySelector('#arcade-choice-'+choice).onclick();await pause();};
+  // First wrong answer still advances the speed curve and removes one life.
+  await answer(2);assert.equal(document.querySelector('#arcade-question-number').textContent,'Вопрос 2');
+  assert.equal(document.querySelector('#arcade-seconds').textContent,'9,7 с');
+  assert.equal(document.querySelector('#arcade-lives').textContent,'❤️❤️♡');
+  for(let i=1;i<69;i++)await answer();
+  assert.equal(document.querySelector('#arcade-question-number').textContent,'Вопрос 70');
+  assert.equal(document.querySelector('#arcade-seconds').textContent,'1,5 с');
+  for(let i=69;i<99;i++)await answer();
+  assert.equal(document.querySelector('#arcade-question-number').textContent,'Вопрос 100');
+  assert.equal(document.querySelector('#arcade-seconds').textContent,'1,0 с');
+  // Inactive tab time must not be charged against the next 1s question.
+  visibility(true);now+=5000;visibility(false);
+  now+=700;await answer();assert.equal(document.querySelector('#arcade-lives').textContent,'❤️❤️♡');
+  assert.equal(document.querySelector('#arcade-question-number').textContent,'Вопрос 101');
+  // A click after expiry is a timeout, not a correct answer.
+  now+=1001;await answer();assert.equal(document.querySelector('#arcade-lives').textContent,'❤️♡♡');
+  assert.equal(document.querySelector('#arcade-feedback').textContent,'Время вышло · −1 жизнь');
+  now+=1001;timerTick();await waitFor('#arcade-leave');assert.equal(ticks.size,0);
+  assert.equal(submissions[0].length,102);assert.deepEqual(submissions[0].slice(-2),[0,0]);assert.equal(submissions[0][0],2);
+  assert.ok(best>=30);assert.equal(runCount,1);
+  document.querySelector('#arcade-leave').onclick();await waitFor('#arcade-lines');
+  assert.match(document.querySelector('#content').innerHTML,new RegExp('Личный рекорд: '+best));
+  document.querySelector('#arcade-back').onclick();await waitFor('#pet-room');await pause();document.querySelector('#pet-room').onclick();await waitFor('#room-fox');
   const holder=document.querySelector('.room-fox-holder'),fox=document.querySelector('#room-fox'),tail=document.querySelector('.room-tail-layer');
   assert.equal(holder.dataset.tail,'left');const idle=fox.src;
   document.querySelector('#touch-tail').onclick();assert.equal(holder.dataset.tail,'right');assert.equal(fox.src,idle);
   document.querySelector('#touch-tail').onclick();assert.equal(holder.dataset.tail,'left');assert.equal(fox.src,idle);
   document.querySelector('#touch-tail').onclick();document.querySelector('#touch-head').onclick();assert.match(fox.src,/happy\.webp$/);assert.equal(fox.src,tail.src);assert.equal(holder.dataset.tail,'right');
-  document.querySelector('#play-pet').onclick();await waitFor('#arcade-start');await pause();document.querySelector('#arcade-back').onclick();await waitFor('#room-fox');
+  document.querySelector('#play-pet').onclick();await waitFor('#arcade-lines');await pause();
+  assert.equal(document.querySelector('#arcade-start'),null);
+  assert.equal(document.querySelector('#arcade-best').textContent,'Личный рекорд: '+best);
+  document.querySelector('#arcade-lines').onclick();await waitFor('#arcade-start');document.querySelector('#arcade-back').onclick();await waitFor('#arcade-lines');
+  document.querySelector('#arcade-back').onclick();await waitFor('#room-fox');
   assert.ok(calls.some(([n,a])=>n==='mathoria_arcade'&&a==='finish'));
- }finally{document.querySelector('#room-back')?.onclick?.();await document.querySelector('#exit')?.onclick?.();}
+ }finally{document.querySelector('#room-back')?.onclick?.();await document.querySelector('#exit')?.onclick?.();globalThis.setInterval=realSetInterval;globalThis.clearInterval=realClearInterval;}
 });
