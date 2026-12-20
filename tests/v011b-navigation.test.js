@@ -5,11 +5,11 @@ import {readFileSync,existsSync} from 'node:fs';
 // callbacks and RPC replies without touching production or any real student's data.
 const voidTags=new Set(['img','input','br','hr','link','meta']);
 class Element{
- constructor(tag='div',attrs={},parent=null){this.tag=tag;this.attrs=attrs;this.parentElement=parent;this.children=[];this.dataset={};this.style={};this.disabled='disabled' in attrs;this.hidden='hidden' in attrs;this.textContent='';this.id=attrs.id??'';this.src=attrs.src??'';this.classes=new Set((attrs.class??'').split(/\s+/).filter(Boolean));for(const [k,v] of Object.entries(attrs))if(k.startsWith('data-'))this.dataset[k.slice(5)]=v;this.classList={add:(x)=>this.classes.add(x),remove:(x)=>this.classes.delete(x),toggle:(x,v)=>{if(v??!this.classes.has(x))this.classes.add(x);else this.classes.delete(x);},contains:x=>this.classes.has(x)};}
+ constructor(tag='div',attrs={},parent=null){this.tag=tag;this.attrs=attrs;this.parentElement=parent;this.children=[];this.dataset={};this.style={};this.disabled='disabled' in attrs;this.hidden='hidden' in attrs;this.value=attrs.value??'';this.width=Number(attrs.width)||640;this.height=Number(attrs.height)||400;this.textContent='';this.id=attrs.id??'';this.src=attrs.src??'';this.classes=new Set((attrs.class??'').split(/\s+/).filter(Boolean));for(const [k,v] of Object.entries(attrs))if(k.startsWith('data-'))this.dataset[k.slice(5)]=v;this.classList={add:(x)=>this.classes.add(x),remove:(x)=>this.classes.delete(x),toggle:(x,v)=>{if(v??!this.classes.has(x))this.classes.add(x);else this.classes.delete(x);},contains:x=>this.classes.has(x)};}
  get isConnected(){return this.parentElement?this.parentElement.children.includes(this)&&this.parentElement.isConnected:this===document.body;}
  set innerHTML(html){this.html=html;this.children=[];const stack=[this];for(const m of html.matchAll(/<(\/?)([\w-]+)([^>]*?)>/g)){const [,end,tag,raw]=m;if(end){if(stack.length>1)stack.pop();continue;}const attrs={};for(const a of raw.matchAll(/([\w:-]+)(?:="([^"]*)")?/g))attrs[a[1]]=a[2]??'';const node=new Element(tag,attrs,stack.at(-1));stack.at(-1).children.push(node);if(!voidTags.has(tag))stack.push(node);}}
  get innerHTML(){return this.html??'';}
- querySelectorAll(selector){const ps=selector.trim().split(/\s+/);let nodes=[this];for(const sel of ps){const out=[];const matches=n=>sel.startsWith('#')?n.id===sel.slice(1):sel.startsWith('.')?n.classes.has(sel.slice(1)):sel.startsWith('[')?Object.hasOwn(n.attrs,sel.slice(1,-1)):n.tag===sel;const visit=n=>{for(const child of n.children){if(matches(child))out.push(child);visit(child);}};nodes.forEach(visit);nodes=out;}return nodes;}
+ querySelectorAll(selector){const ps=selector.trim().split(/\s+/);let nodes=[this];for(const sel of ps){const out=[];const matches=n=>sel.startsWith('#')?n.id===sel.slice(1):sel.startsWith('.')?n.classes.has(sel.slice(1)):sel.startsWith('[')?((m)=>m[2]===undefined?Object.hasOwn(n.attrs,m[1]):n.attrs[m[1]]===m[2])(sel.match(/^\[([^=\]]+)(?:="([^"]*)")?\]$/)):n.tag===sel;const visit=n=>{for(const child of n.children){if(matches(child))out.push(child);visit(child);}};nodes.forEach(visit);nodes=out;}return nodes;}
  querySelector(s){return this.querySelectorAll(s)[0]??null;}
  getAttribute(k){return k==='src'?this.src:this.attrs[k];}
  setAttribute(k,v){this.attrs[k]=v;}
@@ -23,9 +23,9 @@ const pause=()=>new Promise(resolve=>setImmediate(resolve));
 async function waitFor(selector){for(let i=0;i<30;i++){let el=document.querySelector(selector);if(el)return el;await pause();}throw Error('Missing '+selector);}
 test('startup uses unique, present module and stylesheet paths',()=>{
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
- assert.match(html,/main-012\.js/);assert.match(html,/main-012\.css/);assert.match(html,/Не удалось загрузить Mathoria/);
- for(const name of ['main','home','arcade','pet-room','break','powers','daily','statistics']){
-  const file=new URL('../js/'+name+(['main','arcade'].includes(name)?'-012.js':'-011b.js'),import.meta.url);assert.ok(existsSync(file));
+ assert.match(html,/main-013\.js/);assert.match(html,/main-013\.css/);assert.match(html,/Не удалось загрузить Mathoria/);
+ for(const name of ['main','home','arcade','pet-room','break','powers','daily','statistics','cafe']){
+  const file=new URL('../js/'+name+(['main','arcade','powers','statistics','cafe'].includes(name)?'-013.js':'-011b.js'),import.meta.url);assert.ok(existsSync(file));
   for(const m of readFileSync(file,'utf8').matchAll(/from ['"](\.\/[^'"]+)['"]/g))assert.ok(existsSync(new URL(m[1].split('?')[0],file)),m[1]);
  }
 });
@@ -36,13 +36,23 @@ test('fresh student startup, catalog from both entry points, 100-question run, t
  let now=1000;Object.defineProperty(globalThis,'performance',{value:{now:()=>now},configurable:true});
  const realSetInterval=globalThis.setInterval,realClearInterval=globalThis.clearInterval;
  const ticks=new Map();
- globalThis.setInterval=(fn,ms,...args)=>{if(ms!==50)return realSetInterval(fn,ms,...args);const token={};ticks.set(token,fn);return token;};
+ globalThis.setInterval=(fn,ms,...args)=>{if(![50,100,180].includes(ms))return realSetInterval(fn,ms,...args);const token={};ticks.set(token,fn);return token;};
  globalThis.clearInterval=token=>{if(ticks.has(token))ticks.delete(token);else realClearInterval(token);};
  const timerTick=()=>{for(const fn of [...ticks.values()])fn();};
  body.innerHTML='<main id="app"></main><aside id="pet-dock"></aside>';
  globalThis.window=globalThis;globalThis.matchMedia=()=>({matches:true});globalThis.Image=class{};
  const storage=new Map([['mathoria.session.v1','fictional-token']]);globalThis.localStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};globalThis.sessionStorage=globalThis.localStorage;
- const calls=[];let best=0,runCount=0,submissions=[];const questions=()=>Array.from({length:60},()=>({lines:[[10,30,100,30],[20,90,150,90]]}));globalThis.fetch=async(url,opts)=>{const name=url.split('/').at(-1);const arg=JSON.parse(opts.body);calls.push([name,arg.p_action]);let r;
+ const calls=[];let best=0,runCount=0,submissions=[],cafeBest=0,cafePerfect=false,cafeSubmissions=[],cafeStartCount=0;
+ const {cafeNeed,scoreShift}=await import('../js/cafe-013.js');
+ const cafeQuestions=()=>Array.from({length:20},(_,i)=>{
+  const mode=i<3?'tickets':i<6?'absolute':i<9?'percent':i<12?'ratio':i<15?'missing':i<18?'polygon':'percent';
+  const freq=i<3?[2,3,3]:mode==='percent'||mode==='ratio'?[9,12,13,16]:[2,3,5,6];
+  const total=freq.reduce((a,b)=>a+b,0);
+  const ids=Array.from({length:freq.length},(_,j)=>j+1),kitchen=[...ids].reverse(),order=mode==='polygon'?ids:[...ids.slice(1),ids[0]];
+  return {mode,total,kitchen,time:30,entries:mode==='tickets'?[]:order.map(id=>({id,value:mode==='missing'&&id===2?null:['percent','ratio'].includes(mode)?freq[id-1]*100/total:freq[id-1]})),orders:mode==='tickets'?ids.flatMap(id=>Array(freq[id-1]).fill(id)):[]};
+ });
+ const cq=cafeQuestions();
+ const questions=()=>Array.from({length:60},()=>({lines:[[10,30,100,30],[20,90,150,90]]}));globalThis.fetch=async(url,opts)=>{const name=url.split('/').at(-1);const arg=JSON.parse(opts.body);calls.push([name,arg.p_action]);let r;
  if(name==='mathoria_profile')r={role:'student',id:'test-only',login:'test-student',class_name:'7Т'};
  else if(name==='mathoria_home')r={route:'algebra-2-4',stage:2,daily:{state:'not_started',streak:{current:0,best:0}},pet:{adopted:true}};
  else if(name==='mathoria_pet')r={adopted:true,age_days:0,food:1,bonus_today:false};
@@ -54,11 +64,19 @@ test('fresh student startup, catalog from both entry points, 100-question run, t
   let score=0,streak=0,max_streak=0;for(const choice of arg.p_answers){if(choice!==1){streak=0;continue;}streak++;max_streak=Math.max(max_streak,streak);score+=1+(streak%10===0?20:streak%5===0?10:0);}
   best=Math.max(best,score);r={score,best,max_streak,earned:score>=30,reward_today:best>=30};
  }
+ else if(name==='mathoria_cafe'&&arg.p_action==='status')r={best:cafeBest,perfect_done:cafePerfect,reward_today:best>=30||cafeBest>=30};
+ else if(name==='mathoria_cafe'&&arg.p_action==='start'){cafeStartCount++;r={id:'cafe-'+cafeStartCount,questions:cq};}
+ else if(name==='mathoria_cafe'&&arg.p_action==='finish'){
+  cafeSubmissions.push(arg.p_answers);let score=0,guests=0,perfect=0,lives=3;
+  arg.p_answers.forEach((s,i)=>{const v=scoreShift(cq[i],s);score+=v.score;guests+=v.served;if(v.perfect)perfect++;else lives--;});
+  cafeBest=Math.max(cafeBest,score);cafePerfect=cafePerfect||perfect===20;
+  r={score,guests,perfect,lives,best:cafeBest,shifts:arg.p_answers.length,perfect_done:cafePerfect,earned:false,reward_today:best>=30||cafeBest>=30};
+ }
  else if(name==='mathoria_logout')r={ok:true};
  else throw Error('Unexpected mock RPC '+name+' '+arg.p_action);
  return {ok:true,json:async()=>r};};
  // Reuse the real entry module, not a reimplemented controller.
- await import('../js/main-012.js');
+ await import('../js/main-013.js');
  try{
   let arcade=await waitFor('#arcade');assert.equal(typeof arcade.onclick,'function');await pause();document.querySelector('#arcade').onclick();await waitFor('#arcade-lines');await pause();
   assert.equal(document.querySelector('#arcade-start'),null);assert.equal(document.querySelector('#arcade-best').textContent,'Личный рекорд: 0');
@@ -99,7 +117,39 @@ test('fresh student startup, catalog from both entry points, 100-question run, t
   assert.equal(document.querySelector('#arcade-start'),null);
   assert.equal(document.querySelector('#arcade-best').textContent,'Личный рекорд: '+best);
   document.querySelector('#arcade-lines').onclick();await waitFor('#arcade-start');document.querySelector('#arcade-back').onclick();await waitFor('#arcade-lines');
-  document.querySelector('#arcade-back').onclick();await waitFor('#room-fox');
+  // From the pet room, open café, play every type through 20 perfect shifts.
+  assert.match(document.querySelector('#content').innerHTML,/id="arcade-cafe-best">Личный рекорд: 0/);
+  document.querySelector('#arcade-cafe').onclick();await waitFor('#cafe-start');document.querySelector('#cafe-start').onclick();await waitFor('#cafe-open');
+  for(let i=0;i<20;i++){
+   if(i===6){await waitFor('#cafe-lesson-next');assert.match(document.querySelector('#content').innerHTML,/18% от 50/);document.querySelector('#cafe-lesson-next').onclick();}
+   await waitFor('#cafe-open');
+   const expected=cafeNeed(cq[i]);
+   if(i===0){
+    // Button-based preparation uses dish ids, not position.
+    for(let j=0;j<expected.length;j++)for(let n=0;n<expected[j];n++)document.querySelector('[data-plus="'+(j+1)+'"]').onclick();
+   }else{
+    // Direct entry handles larger orders without excessive tapping.
+    for(const id of cq[i].kitchen){const field=document.querySelector('#cafe-portion-'+id);field.value=String(expected[id-1]);field.oninput();}
+   }
+   assert.equal(document.querySelector('#cafe-open').disabled,false);
+   document.querySelector('#cafe-open').onclick();
+   await waitFor('#cafe-skip');document.querySelector('#cafe-skip').onclick();await waitFor('#cafe-next');
+   document.querySelector('#cafe-next').onclick();
+  }
+  await waitFor('#cafe-leave');assert.equal(cafeSubmissions[0].length,20);assert.ok(cafePerfect);
+  assert.ok(cafeBest>100);assert.match(document.querySelector('#content').innerHTML,/20 идеальных смен/);
+  document.querySelector('#cafe-leave').onclick();await waitFor('#arcade-cafe');await pause();
+  assert.equal(document.querySelector('#arcade-cafe-best').textContent,'Личный рекорд: '+cafeBest);
+  assert.equal(document.querySelector('#arcade-best').textContent,'Личный рекорд: '+best);
+  // Replay: timeouts remove exactly three stars; no answer or score is retained from the old run.
+  document.querySelector('#arcade-cafe').onclick();await waitFor('#cafe-start');document.querySelector('#cafe-start').onclick();await waitFor('#cafe-open');
+  for(let i=0;i<3;i++){
+   if(i===0){visibility(true);now+=50000;visibility(false);timerTick();assert.ok(document.querySelector('#cafe-open'));}
+   now+=31000;timerTick();await waitFor('#cafe-skip');document.querySelector('#cafe-skip').onclick();await waitFor('#cafe-next');document.querySelector('#cafe-next').onclick();
+  }
+  await waitFor('#cafe-leave');assert.equal(cafeSubmissions[1].length,3);assert.ok(cafeSubmissions[1].flat().every(x=>x===0));assert.equal(ticks.size,0);
+  document.querySelector('#cafe-leave').onclick();await waitFor('#arcade-cafe');document.querySelector('#arcade-back').onclick();await waitFor('#room-fox');
+  assert.ok(calls.some(([n,a])=>n==='mathoria_cafe'&&a==='finish'));
   assert.ok(calls.some(([n,a])=>n==='mathoria_arcade'&&a==='finish'));
  }finally{document.querySelector('#room-back')?.onclick?.();await document.querySelector('#exit')?.onclick?.();globalThis.setInterval=realSetInterval;globalThis.clearInterval=realClearInterval;}
 });

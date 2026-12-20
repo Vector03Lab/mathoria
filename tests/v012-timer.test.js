@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {questionTime,initialGame,applyAnswer,lineKind} from '../js/arcade-012.js';
+import {questionTime,initialGame,applyAnswer,lineKind} from '../js/arcade-013.js';
 test('new timer: 10s initially, 1.5s question 70, 1s question 100 onwards',()=>{
  assert.equal(questionTime(0),10);
  assert.ok(Math.abs(questionTime(69)-1.5)<1e-9);
