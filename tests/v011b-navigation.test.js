@@ -25,9 +25,9 @@ const pause=()=>new Promise(resolve=>setImmediate(resolve));
 async function waitFor(selector){for(let i=0;i<30;i++){let el=document.querySelector(selector);if(el)return el;await pause();}throw Error('Missing '+selector);}
 test('startup uses unique, present module and stylesheet paths',()=>{
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
- assert.match(html,/main-014a\.js/);assert.match(html,/main-013\.css/);assert.match(html,/Не удалось загрузить Mathoria/);
+ assert.match(html,/main-015\.js/);assert.match(html,/main-015\.css/);assert.match(html,/Не удалось загрузить Mathoria/);
  for(const name of ['main','home','arcade','pet-room','break','powers','daily','statistics','cafe','algebra-content']){
-  const file=new URL('../js/'+name+(['main','arcade','cafe'].includes(name)?'-014a.js':['powers','statistics','algebra-content'].includes(name)?'-014.js':'-011b.js'),import.meta.url);assert.ok(existsSync(file));
+  const file=new URL('../js/'+name+(['main','arcade','cafe','pet-room'].includes(name)?'-015.js':['powers','statistics','algebra-content'].includes(name)?'-014.js':'-011b.js'),import.meta.url);assert.ok(existsSync(file));
   for(const m of readFileSync(file,'utf8').matchAll(/from ['"](\.\/[^'"]+)['"]/g))assert.ok(existsSync(new URL(m[1].split('?')[0],file)),m[1]);
  }
 });
@@ -44,9 +44,9 @@ test('fresh student startup, catalog from both entry points, 100-question run, t
  body.innerHTML='<main id="app"></main><aside id="pet-dock"></aside>';
  globalThis.window=globalThis;globalThis.matchMedia=()=>({matches:true});globalThis.Image=class{};
  const storage=new Map([['mathoria.session.v1','fictional-token']]);globalThis.localStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};globalThis.sessionStorage=globalThis.localStorage;
- const calls=[];let best=0,runCount=0,submissions=[],cafeBest=0,cafePerfect=false,cafeSubmissions=[],cafeStartCount=0,cafeRun=null,cafeFailBefore=false,cafeFailAfter=false,cafeFinishCount=0;
- const {cafeNeed,scoreShift}=await import('../js/cafe-014a.js');
- const cafeQuestions=()=>Array.from({length:20},(_,i)=>{
+ const games=new Map();const calls=[];let best=0,runCount=0,submissions=[],cafeBest=0,cafePerfect=false,cafeSubmissions=[],cafeStartCount=0,cafeRun=null,cafeFailBefore=false,cafeFailAfter=false,cafeFinishCount=0;
+ const {cafeNeed,scoreShift}=await import('../js/cafe-015.js');
+ const cafeQuestions=()=>Array.from({length:30},(_,i)=>{
   const mode=i<3?'tickets':i<6?'absolute':i<9?'percent':i<12?'ratio':i<15?'missing':i<18?'polygon':'percent';
   const freq=i<3?[2,3,3]:mode==='percent'||mode==='ratio'?[9,12,13,16]:[2,3,5,6];
   const total=freq.reduce((a,b)=>a+b,0);
@@ -78,6 +78,24 @@ test('fresh student startup, catalog from both entry points, 100-question run, t
  if(name==='mathoria_profile')r={role:'student',id:'test-only',login:'test-student',class_name:'7Т'};
  else if(name==='mathoria_home')r={route:'algebra-2-4',stage:2,daily:{state:'not_started',streak:{current:0,best:0}},pet:{adopted:true}};
  else if(name==='mathoria_pet')r={adopted:true,age_days:0,food:1,bonus_today:false};
+ else if(name==='mathoria_achievements15')r=[{id:'lab20',category:'arcade',section:'Лисья лаборатория',title:'Юный алхимик',description:'Заверши 20 экспериментов.',icon:'🧪',target:20,progress:Math.min(20,games.get('lab')?.rounds??0),earned:(games.get('lab')?.rounds??0)>=20},{id:'daily10',category:'daily',section:'Задачи дня',title:'Постоянство',description:'10 дней.',icon:'🔥',target:10,progress:2,earned:false}];
+ else if(name==='mathoria_game15'){
+  const game=arg.p_game,lab=game==='lab',q=lab?{base:2,start:2,target:6,limit:2,cards:[{id:1,op:'mul',e:1},{id:2,op:'pow',e:2},{id:3,op:'div',e:1}]}:{base:2,exponent:3};
+  const make=()=>({id:game+'-test',rounds:0,score:0,lives:3,correct:0,streak:0,max_streak:0,best:0,best_streak:0,best_rounds:0,best_correct:0,active:true,question:q,receipt:null,result:null});
+  let g=games.get(game);
+  if(arg.p_action==='status')r=g??{active:false,best:0,best_streak:0};
+  else if(arg.p_action==='start'){if(!g||g.result){g=make();games.set(game,g);}r=g;}
+  else if(arg.p_action==='answer'){
+   assert.equal(arg.p_run,g.id);
+   if(arg.p_round>g.rounds){assert.equal(arg.p_round,g.rounds+1);const actual=lab?(arg.p_move.join(',')==='1,2'?6:5):arg.p_move,expected=lab?6:8,correct=actual===expected;
+    g.rounds++;g.receipt={round:g.rounds,actual,expected,correct,base:2,question:q,solution:lab?[1,2]:null,badges:lab&&g.rounds===20?['Юный алхимик']:[]};
+    if(correct){g.correct++;g.streak++;g.score+=lab?5:1;g.max_streak=Math.max(g.max_streak,g.streak);}else{g.lives--;g.streak=0;}
+    g.best=g.score;g.best_streak=g.max_streak;g.best_rounds=g.rounds;g.best_correct=g.correct;
+    if(g.lives===0){g.active=false;g.result={rounds:g.rounds,correct:g.correct,score:g.score,max_streak:g.max_streak,best:g.best,lives:g.lives,earned:false};}
+   }r=g;
+  }else if(arg.p_action==='finish'){g.active=false;g.result={rounds:g.rounds,correct:g.correct,score:g.score,max_streak:g.max_streak,best:g.best,lives:g.lives,earned:false};r=g;}
+  r=structuredClone(r);
+ }
  else if(name==='mathoria_arcade'&&arg.p_action==='status')r={best,reward_today:best>=30};
  else if(name==='mathoria_arcade'&&arg.p_action==='start')r={id:'mock-run-'+(++runCount),questions:questions()};
  else if(name==='mathoria_arcade'&&arg.p_action==='more'){assert.equal(arg.p_offset,60);r={questions:questions()};}
@@ -87,23 +105,23 @@ test('fresh student startup, catalog from both entry points, 100-question run, t
   best=Math.max(best,score);r={score,best,max_streak,earned:score>=30,reward_today:best>=30};
  }
  else if(name==='mathoria_cafe'){
-  const meta=()=>({best:cafeBest,perfect_done:cafePerfect,reward_today:best>=30||cafeBest>=30});
+  const meta=()=>({best:cafeBest,perfect_done:cafePerfect,twenty_done:cafePerfect,reward_today:best>=30||cafeBest>=30});
   const tally=()=>{let score=0,guests=0,perfect=0,lives=3;
    cafeRun.answers.forEach((s,i)=>{const v=scoreShift(cq[i],s);score+=v.score;guests+=v.served;if(v.perfect)perfect++;else lives--;});
    return {score,guests,perfect,lives,shifts:cafeRun.answers.length};
   };
-  const pack=(withQuestions=false)=>({...tally(),...meta(),id:cafeRun.id,answers:structuredClone(cafeRun.answers),result:cafeRun.result,...(withQuestions?{questions:cq}:{})});
-  const finishCafe=()=>{if(cafeRun.result)return cafeRun.result;const t=tally();cafeBest=Math.max(cafeBest,t.score);cafePerfect=cafePerfect||t.perfect===20;cafeSubmissions.push(structuredClone(cafeRun.answers));cafeFinishCount++;cafeRun.result={...t,...meta(),earned:false};return cafeRun.result;};
+  const pack=(withQuestions=false)=>({...tally(),...meta(),id:cafeRun.id,answers:structuredClone(cafeRun.answers),result:cafeRun.result,...(withQuestions?{questions:cq.slice(0,cafeRun.answers.length>=20?30:20)}:{})});
+  const finishCafe=()=>{if(cafeRun.result)return cafeRun.result;const t=tally();cafeBest=Math.max(cafeBest,t.score);cafePerfect=cafePerfect||t.perfect>=20;cafeSubmissions.push(structuredClone(cafeRun.answers));cafeFinishCount++;cafeRun.result={...t,...meta(),earned:false};return cafeRun.result;};
   if(arg.p_action==='status')r=cafeRun&&!cafeRun.result?{...tally(),...meta(),active:true,id:cafeRun.id}:{...meta(),active:false,last_result:cafeRun?.result??null};
   else if(arg.p_action==='start'){if(!cafeRun||cafeRun.result){cafeStartCount++;cafeRun={id:'cafe-'+cafeStartCount,answers:[],result:null};}r=pack(true);}
   else if(arg.p_action==='resume'){assert.equal(arg.p_run,cafeRun.id);r=pack(true);}
   else if(arg.p_action==='checkpoint'){
    assert.equal(arg.p_run,cafeRun.id);
    if(cafeFailBefore){cafeFailBefore=false;return {ok:false};}
-   const {shift,stock}=arg.p_answers;
-   if(shift>cafeRun.answers.length){assert.equal(shift,cafeRun.answers.length+1);assert.equal(cafeRun.result,null);cafeRun.answers.push([...stock]);const t=tally();if(t.lives===0||t.shifts===20)finishCafe();}
+   const {shift,stock}=arg.p_answers, duplicate=shift<=cafeRun.answers.length;
+   if(shift>cafeRun.answers.length){assert.equal(shift,cafeRun.answers.length+1);assert.equal(cafeRun.result,null);cafeRun.answers.push([...stock]);const t=tally();if(t.shifts>=20&&t.perfect>=20)cafePerfect=true;if(t.lives===0)finishCafe();}
    if(cafeFailAfter){cafeFailAfter=false;return {ok:false};}
-   r=pack();
+   r=pack(duplicate);if(shift===20&&!duplicate)r.more_questions=cq.slice(20);
   }else if(arg.p_action==='finish'){assert.equal(arg.p_run,cafeRun.id);r=finishCafe();}
   else throw Error('Unexpected cafe action '+arg.p_action);
  }
@@ -113,7 +131,7 @@ test('fresh student startup, catalog from both entry points, 100-question run, t
  else throw Error('Unexpected mock RPC '+name+' '+arg.p_action);
  return {ok:true,json:async()=>r};};
  // Reuse the real entry module, not a reimplemented controller.
- await import('../js/main-014a.js');
+ await import('../js/main-015.js');
  try{
   let arcade=await waitFor('#arcade');assert.equal(typeof arcade.onclick,'function');await pause();document.querySelector('#arcade').onclick();await waitFor('#arcade-lines');await pause();
   assert.equal(document.querySelector('#arcade-start'),null);assert.equal(document.querySelector('#arcade-best').textContent,'Личный рекорд: 0');
@@ -154,10 +172,31 @@ test('fresh student startup, catalog from both entry points, 100-question run, t
   assert.equal(document.querySelector('#arcade-start'),null);
   assert.equal(document.querySelector('#arcade-best').textContent,'Личный рекорд: '+best);
   document.querySelector('#arcade-lines').onclick();await waitFor('#arcade-start');document.querySelector('#arcade-back').onclick();await waitFor('#arcade-lines');
+  // New laboratory: continue beyond twenty, retain unsubmitted ingredients on re-entry.
+  document.querySelector('#arcade-lab').onclick();await waitFor('#pa-start');await pause();document.querySelector('#pa-start').onclick();await waitFor('#lab-brew');
+  for(let i=1;i<=21;i++){
+   document.querySelector('[data-card="1"]').onclick();
+   if(i===15){document.querySelector('#pa-back').onclick();await waitFor('#arcade-lab');document.querySelector('#arcade-lab').onclick();await waitFor('#pa-start');await pause();document.querySelector('#pa-start').onclick();await waitFor('#lab-brew');assert.equal(document.querySelector('[data-card="1"]').disabled,true);assert.equal(games.get('lab').rounds,14);}
+   document.querySelector('[data-card="2"]').onclick();document.querySelector('#lab-brew').onclick();await waitFor('#pa-next');
+   if(i===20)assert.match(document.querySelector('#content').innerHTML,/Юный алхимик/);
+   document.querySelector('#pa-next').onclick();await waitFor('#lab-brew');
+  }
+  assert.equal(games.get('lab').rounds,21);assert.equal(games.get('lab').result,null);
+  document.querySelector('#pa-finish').onclick();await waitFor('#pa-leave');document.querySelector('#pa-leave').onclick();await waitFor('#arcade-mail');
+  // Mail: resumed on same round, three wrong answers close the game, no orphan timer.
+  document.querySelector('#arcade-mail').onclick();await waitFor('#pa-start');await pause();document.querySelector('#pa-start').onclick();await waitFor('[data-bin="8"]');
+  document.querySelector('[data-bin="8"]').onclick();await pause();assert.equal(games.get('mail').rounds,1);
+  document.querySelector('#pa-back').onclick();await waitFor('#arcade-mail');document.querySelector('#arcade-mail').onclick();await waitFor('#pa-start');await pause();document.querySelector('#pa-start').onclick();await waitFor('[data-bin="8"]');
+  assert.equal(games.get('mail').rounds,1);
+  for(let i=0;i<3;i++){document.querySelector('[data-bin="0"]').onclick();await pause();}
+  await waitFor('#pa-leave');assert.equal(games.get('mail').lives,0);assert.equal(ticks.size,0);document.querySelector('#pa-leave').onclick();await waitFor('#arcade-back');
+  document.querySelector('#arcade-back').onclick();await waitFor('#room-achievements');await pause();document.querySelector('#room-achievements').onclick();await waitFor('#awards-back');assert.match(document.querySelector('#content').innerHTML,/Юный алхимик/);assert.match(document.querySelector('#content').innerHTML,/Получено/);
+  document.querySelector('[data-category="daily"]').onclick();assert.match(document.querySelector('#content').innerHTML,/2 \/ 10/);assert.match(document.querySelector('#content').innerHTML,/aria-valuenow="2"/);
+  document.querySelector('#awards-back').onclick();await waitFor('#play-pet');document.querySelector('#play-pet').onclick();await waitFor('#arcade-cafe');await pause();
   // From the pet room, open café, play every type through 20 perfect shifts.
-  assert.match(document.querySelector('#content').innerHTML,/id="arcade-cafe-best">Личный рекорд: 0/);
+  assert.equal(document.querySelector('#arcade-cafe-best').textContent,'Личный рекорд: 0');
   document.querySelector('#arcade-cafe').onclick();await waitFor('#cafe-start');document.querySelector('#cafe-start').onclick();await waitFor('#cafe-open');
-  for(let i=0;i<20;i++){
+  for(let i=0;i<22;i++){
    if(i===6){await waitFor('#cafe-lesson-next');assert.match(document.querySelector('#content').innerHTML,/18% от 50/);document.querySelector('#cafe-lesson-next').onclick();}
    await waitFor('#cafe-open');
    if(i===14){
@@ -207,10 +246,11 @@ test('fresh student startup, catalog from both entry points, 100-question run, t
     if(i===15){await waitFor('#cafe-open');assert.equal(cafeRun.answers.length,16);continue;}
    }
    await waitFor('#cafe-skip');document.querySelector('#cafe-skip').onclick();await waitFor('#cafe-next');
+   if(i===19){assert.match(document.querySelector('#content').innerHTML,/Двадцать смен завершены/);assert.equal(cafeRun.result,null);}
    document.querySelector('#cafe-next').onclick();
   }
-  await waitFor('#cafe-leave');assert.equal(cafeSubmissions[0].length,20);assert.ok(cafePerfect);assert.equal(cafeStartCount,1);assert.equal(cafeFinishCount,1);
-  assert.ok(cafeBest>100);assert.match(document.querySelector('#content').innerHTML,/20 идеальных смен/);
+  await waitFor('#cafe-finish');document.querySelector('#cafe-finish').onclick();await waitFor('#cafe-leave');assert.equal(cafeSubmissions[0].length,22);assert.ok(cafePerfect);assert.equal(cafeStartCount,1);assert.equal(cafeFinishCount,1);
+  assert.ok(cafeBest>100);assert.match(document.querySelector('#content').innerHTML,/Мастер кафе/);
   document.querySelector('#cafe-leave').onclick();await waitFor('#arcade-cafe');await pause();
   assert.equal(document.querySelector('#arcade-cafe-best').textContent,'Личный рекорд: '+cafeBest);
   assert.equal(document.querySelector('#arcade-best').textContent,'Личный рекорд: '+best);
@@ -284,7 +324,7 @@ test('phone page discarded at shift 15: fresh controller restores confirmed game
   assert.equal(arg.p_action,'resume');assert.equal(arg.p_run,saved.id);
   return {ok:true,json:async()=>({...saved,questions:qs,answers:structuredClone(answers),result:null})};
  };
- const {restore}=await import('../js/api.js?v=004b');await restore();const {openCafe}=await import('../js/cafe-014a.js');
+ const {restore}=await import('../js/api.js?v=004b');await restore();const {openCafe}=await import('../js/cafe-015.js');
  try{
   body.innerHTML='<main id="reload-host"></main>';
   openCafe(document.querySelector('#reload-host'),()=>{});await waitFor('#cafe-start');await pause();
