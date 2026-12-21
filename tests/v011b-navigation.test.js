@@ -44,7 +44,7 @@ test('fresh student startup, catalog from both entry points, 100-question run, t
  body.innerHTML='<main id="app"></main><aside id="pet-dock"></aside>';
  globalThis.window=globalThis;globalThis.matchMedia=()=>({matches:true});globalThis.Image=class{};
  const storage=new Map([['mathoria.session.v1','fictional-token']]);globalThis.localStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};globalThis.sessionStorage=globalThis.localStorage;
- const games=new Map();const calls=[];let best=0,runCount=0,submissions=[],cafeBest=0,cafePerfect=false,cafeSubmissions=[],cafeStartCount=0,cafeRun=null,cafeFailBefore=false,cafeFailAfter=false,cafeFinishCount=0;
+ const games=new Map();const calls=[];let best=0,runCount=0,submissions=[],cafeBest=0,cafePerfect=false,cafeSubmissions=[],cafeStartCount=0,cafeRun=null,cafeFailBefore=false,cafeFailAfter=false,cafeFinishCount=0,mailFail=false;
  const {cafeNeed,scoreShift}=await import('../js/cafe-015.js');
  const cafeQuestions=()=>Array.from({length:30},(_,i)=>{
   const mode=i<3?'tickets':i<6?'absolute':i<9?'percent':i<12?'ratio':i<15?'missing':i<18?'polygon':'percent';
@@ -86,7 +86,7 @@ test('fresh student startup, catalog from both entry points, 100-question run, t
   if(arg.p_action==='status')r=g??{active:false,best:0,best_streak:0};
   else if(arg.p_action==='start'){if(!g||g.result){g=make();games.set(game,g);}r=g;}
   else if(arg.p_action==='answer'){
-   assert.equal(arg.p_run,g.id);
+   assert.equal(arg.p_run,g.id);if(!lab&&mailFail){mailFail=false;return {ok:false};}
    if(arg.p_round>g.rounds){assert.equal(arg.p_round,g.rounds+1);const actual=lab?(arg.p_move.join(',')==='1,2'?6:5):arg.p_move,expected=lab?6:8,correct=actual===expected;
     g.rounds++;g.receipt={round:g.rounds,actual,expected,correct,base:2,question:q,solution:lab?[1,2]:null,badges:lab&&g.rounds===20?['Юный алхимик']:[]};
     if(correct){g.correct++;g.streak++;g.score+=lab?5:1;g.max_streak=Math.max(g.max_streak,g.streak);}else{g.lives--;g.streak=0;}
@@ -175,7 +175,7 @@ test('fresh student startup, catalog from both entry points, 100-question run, t
   // New laboratory: continue beyond twenty, retain unsubmitted ingredients on re-entry.
   document.querySelector('#arcade-lab').onclick();await waitFor('#pa-start');await pause();document.querySelector('#pa-start').onclick();await waitFor('#lab-brew');
   for(let i=1;i<=21;i++){
-   document.querySelector('[data-card="1"]').onclick();
+   const ingredient=document.querySelector('[data-card="1"]');ingredient.onclick();assert.equal(document.querySelector('[data-card="1"]'),ingredient);
    if(i===15){document.querySelector('#pa-back').onclick();await waitFor('#arcade-lab');document.querySelector('#arcade-lab').onclick();await waitFor('#pa-start');await pause();document.querySelector('#pa-start').onclick();await waitFor('#lab-brew');assert.equal(document.querySelector('[data-card="1"]').disabled,true);assert.equal(games.get('lab').rounds,14);}
    document.querySelector('[data-card="2"]').onclick();document.querySelector('#lab-brew').onclick();await waitFor('#pa-next');
    if(i===20)assert.match(document.querySelector('#content').innerHTML,/Юный алхимик/);
@@ -185,9 +185,22 @@ test('fresh student startup, catalog from both entry points, 100-question run, t
   document.querySelector('#pa-finish').onclick();await waitFor('#pa-leave');document.querySelector('#pa-leave').onclick();await waitFor('#arcade-mail');
   // Mail: resumed on same round, three wrong answers close the game, no orphan timer.
   document.querySelector('#arcade-mail').onclick();await waitFor('#pa-start');await pause();document.querySelector('#pa-start').onclick();await waitFor('[data-bin="8"]');
-  document.querySelector('[data-bin="8"]').onclick();await pause();assert.equal(games.get('mail').rounds,1);
+  let mailButton=document.querySelector('[data-bin="8"]'),mailBoard=document.querySelector('.power-arcade15');
+  mailButton.onclick();mailButton.onclick();await pause();assert.equal(games.get('mail').rounds,1);
+  assert.equal(document.querySelector('[data-bin="8"]'),mailButton);assert.equal(document.querySelector('.power-arcade15'),mailBoard);
   document.querySelector('#pa-back').onclick();await waitFor('#arcade-mail');document.querySelector('#arcade-mail').onclick();await waitFor('#pa-start');await pause();document.querySelector('#pa-start').onclick();await waitFor('[data-bin="8"]');
   assert.equal(games.get('mail').rounds,1);
+  mailButton=document.querySelector('[data-bin="8"]');mailBoard=document.querySelector('.power-arcade15');
+  mailFail=true;mailButton.onclick();await pause();assert.equal(games.get('mail').rounds,1);assert.equal(document.querySelector('#mail-retry').hidden,false);assert.equal(document.querySelector('.power-arcade15'),mailBoard);
+  document.querySelector('#mail-retry').onclick();await pause();assert.equal(games.get('mail').rounds,2);assert.equal(document.querySelector('[data-bin="8"]'),mailButton);
+  for(let i=3;i<=72;i++){
+   if([21,36,51,71].includes(i)){
+    assert.equal(document.querySelector('#mail-lesson').hidden,false);assert.equal(ticks.size,0);
+    mailButton.onclick();await pause();assert.equal(games.get('mail').rounds,i-1);
+    document.querySelector('#mail-lesson-next').onclick();assert.equal(document.querySelector('#mail-lesson').hidden,true);
+   }
+   mailButton.onclick();await pause();assert.equal(games.get('mail').rounds,i);assert.equal(document.querySelector('.power-arcade15'),mailBoard);assert.equal(document.querySelector('[data-bin="8"]'),mailButton);
+  }
   for(let i=0;i<3;i++){document.querySelector('[data-bin="0"]').onclick();await pause();}
   await waitFor('#pa-leave');assert.equal(games.get('mail').lives,0);assert.equal(ticks.size,0);document.querySelector('#pa-leave').onclick();await waitFor('#arcade-back');
   document.querySelector('#arcade-back').onclick();await waitFor('#room-achievements');await pause();document.querySelector('#room-achievements').onclick();await waitFor('#awards-back');assert.match(document.querySelector('#content').innerHTML,/Юный алхимик/);assert.match(document.querySelector('#content').innerHTML,/Получено/);

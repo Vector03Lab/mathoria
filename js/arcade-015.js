@@ -1,5 +1,5 @@
 import {openCafe} from './cafe-015.js';
-import {openPowerArcade} from './power-arcades-015.js';
+import {openPowerArcade} from './power-arcades-015.js?v=015a';
 import {call} from './api.js?v=004b';
 export const ANSWERS=['Параллельны','Перпендикулярны','Пересекаются','Совпадают'];
 // n = number of answered questions, including errors and timeouts.

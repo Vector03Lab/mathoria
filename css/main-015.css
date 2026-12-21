@@ -198,7 +198,7 @@ body.pet-room-open #pet-dock{display:none!important}
 .power-card-icon{font-size:clamp(44px,7vw,68px);background:#f4e7cf}.power-card-icon.lab-icon{background:#e8e3f5}
 .pa-fox{display:flex;align-items:center;gap:14px;background:#f7f2e9;border-radius:16px;padding:10px 16px;margin:12px 0}.pa-fox img{width:80px;height:80px;object-fit:contain}.pa-fox p{margin:0;font-weight:600}
 .power-arcade15 .wide{margin-top:10px}.pa-fox+div{margin-top:10px}
-.lab-potions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lab-potions>div,.lab-recipe{padding:14px;background:#f2eef8;border-radius:14px;text-align:center}.lab-potions span{display:block;font-size:13px;margin-bottom:10px;color:#574779}.lab-potions>div:last-child{background:#e4f1e8}.lab-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:9px}.lab-card{min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px;white-space:normal}.lab-card small{font-size:12px}.lab-card.selected{outline:2px solid #9888ba}.lab-bottle{font-size:31px}.lab-bottle[data-op=div]{filter:hue-rotate(80deg)}.lab-bottle[data-op=pow]{filter:hue-rotate(220deg)}.lab-recipe{margin-top:12px}.lab-recipe .row{justify-content:center}.lab-recipe #lab-expression{overflow-x:auto;margin:12px 0;font-size:1.25rem}
+.lab-potions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.lab-potions>div,.lab-recipe{padding:14px;background:#f2eef8;border-radius:14px;text-align:center}.lab-potions>div>span{display:block;font-size:clamp(.94rem,2vw,1.05rem);color:#574779}.lab-potions>div:last-child{background:#e4f1e8}.lab-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:9px}.lab-card{min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px;white-space:normal}.lab-card small{font-size:12px}.lab-card.selected{outline:2px solid #9888ba}.lab-bottle{font-size:31px}.lab-bottle[data-op=div]{filter:hue-rotate(80deg)}.lab-bottle[data-op=pow]{filter:hue-rotate(220deg)}.lab-recipe{margin-top:12px}.lab-recipe .row{justify-content:center}.lab-recipe #lab-expression{overflow-x:auto;margin:12px 0;font-size:1.25rem}
 .mail-bins{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0}.mail-bin{min-height:60px;font-size:24px}
 .mail-conveyor,.mail-package{background:#f8edd9;border-radius:15px;padding:20px;text-align:center}.mail-package{font-size:1.6rem}.mail-package .katex{font-size:1.4em}
 .pet-room{overflow:hidden}.pet-scene{transition:transform .28s ease;transform-origin:83% 25%}.pet-scene.zoom-to-shelf{transform:scale(1.65)}
@@ -208,3 +208,27 @@ body.pet-room-open #pet-dock{display:none!important}
 @media(prefers-reduced-motion:reduce){.pet-scene{transition:none}.pet-scene.zoom-to-shelf{transform:none}}
 .mail-parcel{display:flex;align-items:center;justify-content:center;gap:12px;font-size:1.5rem}.mail-parcel>span{font-size:42px}.mail-parcel .formula-block{margin:0;min-width:0}.mail-bins button{min-width:0;min-height:60px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 4px}.mail-bins button strong{font-size:24px}.mail-bins button span{font-size:21px}.pa-timer{display:flex;justify-content:space-between;align-items:center;margin-top:12px}.pa-streak{text-align:center;font-weight:600}.lab-card .formula-block{width:100%;margin:0}.lab-card .formula-scroll{padding:2px}
 .power-card-icon{display:grid;place-items:center}
+
+
+/* v0.15a — only style card labels; never style internal KaTeX spans. */
+.lab-potions>div{display:flex;flex-direction:column;justify-content:center;gap:8px;min-width:0;padding:clamp(10px,2.4vw,18px) 8px}
+.lab-potions .formula-block,.lab-recipe .formula-block,.power-arcade15 .notice .formula-block{margin:0;min-width:0}
+.lab-potions .formula-scroll{font-size:clamp(1.7rem,5.5vw,2.4rem);padding:3px 0}
+.lab-recipe .formula-scroll,.power-arcade15 .notice .formula-scroll{font-size:clamp(1.5rem,5vw,2.0rem)}
+.lab-card .formula-scroll{font-size:clamp(1.24rem,4.5vw,1.65rem)}
+.lab-potions .katex-display,.lab-card .katex-display{margin:.18em 0}
+.lab-card{min-width:0}
+
+/* Stable mail board: keep answer grid mounted during ordinary RPC checks. */
+.mail-feedback-panel{min-height:100px}
+.mail-feedback-panel>div{flex:1;min-width:0}
+.mail-feedback-panel p{overflow-wrap:break-word}
+.mail-parcel[hidden],.mail-lesson[hidden],#mail-retry[hidden]{display:none!important}
+.mail-parcel{min-height:96px}
+.mail-lesson{text-align:left}
+.mail-lesson h3{margin:0 0 8px;font-size:1.1rem}
+.mail-lesson .formula-block{margin:0}
+.mail-lesson .formula-scroll{font-size:clamp(1.35rem,5vw,1.9rem)}
+.mail-lesson p{margin:8px 0}
+.mail-bins button[aria-disabled="true"]{cursor:default}
+@media(max-width:480px){.mail-feedback-panel{min-height:88px}}

@@ -1,4 +1,4 @@
-import {openArcade} from './arcade-015.js';
+import {openArcade} from './arcade-015.js?v=015a';
 import {mountHome} from './home-011b.js';
 import {openPetRoom} from './pet-room-015.js';
 import {openDaily,teacherDaily} from './daily-011b.js';
