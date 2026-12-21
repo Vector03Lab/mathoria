@@ -16,7 +16,7 @@ test('percentage, fraction, missing frequency, polygon all reconstruct a unique 
  assert.deepEqual(cafeNeed({...q,mode:'missing',entries:entries.map(e=>e.id===2?{...e,value:null}:e)}),[9,13,12,16]);
 });
 test('percent flip comic appears on the correct learning step and hint only after server hint',()=>{
- const s=readFileSync(new URL('../js/statistics-013.js',import.meta.url),'utf8');
+ const s=readFileSync(new URL('../js/statistics-014.js',import.meta.url),'utf8');
  assert.match(s,/stage===3&&step===3\?percentComic\(\)/);
  assert.match(s,/18% от 50 = 50% от 18 = 9/);
  assert.match(s,/state\.hint\?\x60<div class="notice"/);

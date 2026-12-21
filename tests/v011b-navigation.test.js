@@ -9,12 +9,14 @@ class Element{
  get isConnected(){return this.parentElement?this.parentElement.children.includes(this)&&this.parentElement.isConnected:this===document.body;}
  set innerHTML(html){this.html=html;this.children=[];const stack=[this];for(const m of html.matchAll(/<(\/?)([\w-]+)([^>]*?)>/g)){const [,end,tag,raw]=m;if(end){if(stack.length>1)stack.pop();continue;}const attrs={};for(const a of raw.matchAll(/([\w:-]+)(?:="([^"]*)")?/g))attrs[a[1]]=a[2]??'';const node=new Element(tag,attrs,stack.at(-1));stack.at(-1).children.push(node);if(!voidTags.has(tag))stack.push(node);}}
  get innerHTML(){return this.html??'';}
- querySelectorAll(selector){const ps=selector.trim().split(/\s+/);let nodes=[this];for(const sel of ps){const out=[];const matches=n=>sel.startsWith('#')?n.id===sel.slice(1):sel.startsWith('.')?n.classes.has(sel.slice(1)):sel.startsWith('[')?((m)=>m[2]===undefined?Object.hasOwn(n.attrs,m[1]):n.attrs[m[1]]===m[2])(sel.match(/^\[([^=\]]+)(?:="([^"]*)")?\]$/)):n.tag===sel;const visit=n=>{for(const child of n.children){if(matches(child))out.push(child);visit(child);}};nodes.forEach(visit);nodes=out;}return nodes;}
+ querySelectorAll(selector){if(selector.includes(','))return [...new Set(selector.split(',').flatMap(s=>this.querySelectorAll(s)))];const ps=selector.trim().split(/\s+/);let nodes=[this];for(const sel of ps){const out=[];const matches=n=>{if(sel.endsWith(':not(:disabled)'))return !n.disabled&&n.attrs[sel.match(/^\[([^\]]+)\]/)[1]]!==undefined;if(sel==='input:checked')return n.tag==='input'&&n.checked;if(sel==='button[type=submit]')return n.tag==='button'&&n.attrs.type==='submit';return sel.startsWith('#')?n.id===sel.slice(1):sel.startsWith('.')?n.classes.has(sel.slice(1)):sel.startsWith('[')?((m)=>m[2]===undefined?Object.hasOwn(n.attrs,m[1]):n.attrs[m[1]]===m[2])(sel.match(/^\[([^=\]]+)(?:="([^"]*)")?\]$/)):n.tag===sel;};const visit=n=>{for(const child of n.children){if(matches(child))out.push(child);visit(child);}};nodes.forEach(visit);nodes=out;}return nodes;}
  querySelector(s){return this.querySelectorAll(s)[0]??null;}
  getAttribute(k){return k==='src'?this.src:this.attrs[k];}
  setAttribute(k,v){this.attrs[k]=v;}
  addEventListener(){}
  blur(){}
+ focus(){}
+ checkValidity(){return true;}
  prepend(el){el.parentElement=this;this.children.unshift(el);}
  remove(){if(this.parentElement)this.parentElement.children=this.parentElement.children.filter(x=>x!==this);}
  getContext(){return new Proxy({}, {get:(target,p)=>target[p]??(()=>{})});}
@@ -23,9 +25,9 @@ const pause=()=>new Promise(resolve=>setImmediate(resolve));
 async function waitFor(selector){for(let i=0;i<30;i++){let el=document.querySelector(selector);if(el)return el;await pause();}throw Error('Missing '+selector);}
 test('startup uses unique, present module and stylesheet paths',()=>{
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
- assert.match(html,/main-013\.js/);assert.match(html,/main-013\.css/);assert.match(html,/Не удалось загрузить Mathoria/);
- for(const name of ['main','home','arcade','pet-room','break','powers','daily','statistics','cafe']){
-  const file=new URL('../js/'+name+(['main','arcade','powers','statistics','cafe'].includes(name)?'-013.js':'-011b.js'),import.meta.url);assert.ok(existsSync(file));
+ assert.match(html,/main-014\.js/);assert.match(html,/main-013\.css/);assert.match(html,/Не удалось загрузить Mathoria/);
+ for(const name of ['main','home','arcade','pet-room','break','powers','daily','statistics','cafe','algebra-content']){
+  const file=new URL('../js/'+name+(['main','powers','statistics','algebra-content'].includes(name)?'-014.js':['arcade','cafe'].includes(name)?'-013.js':'-011b.js'),import.meta.url);assert.ok(existsSync(file));
   for(const m of readFileSync(file,'utf8').matchAll(/from ['"](\.\/[^'"]+)['"]/g))assert.ok(existsSync(new URL(m[1].split('?')[0],file)),m[1]);
  }
 });
@@ -52,6 +54,26 @@ test('fresh student startup, catalog from both entry points, 100-question run, t
   return {mode,total,kitchen,time:30,entries:mode==='tickets'?[]:order.map(id=>({id,value:mode==='missing'&&id===2?null:['percent','ratio'].includes(mode)?freq[id-1]*100/total:freq[id-1]})),orders:mode==='tickets'?ids.flatMap(id=>Array(freq[id-1]).fill(id)):[]};
  });
  const cq=cafeQuestions();
+ const routes={'algebra-1-1':{stage:3,step:1},'algebra-1-3':{stage:2,step:1},'algebra-2-4':{stage:2,step:1}};
+ const attempts=new Map();
+ function mockAdventure(name,arg){
+  const route=name==='mathoria_statistics'?'algebra-2-4':arg.p_route,p=routes[route],key=route+':'+arg.p_stage+':'+arg.p_step;
+  if(arg.p_action==='status')return {...p};
+  let a=attempts.get(key);
+  const total=arg.p_step===4?10:4;
+  if(!a||arg.p_action==='restart') {a={id:key+'-'+(a?1:0),marks:[],hint_step:0,total};attempts.set(key,a);}
+  const question=i=>({id:key+':'+i,question:'Найди показатель',formula:'x^{2}x^{3}=x^{?}',format:route==='algebra-1-3'?'choice':'number',options:route==='algebra-1-3'?[{formula:'x^{5}'},{formula:'x^{6}'},{formula:'x^{7}'}]:null,stimulus:{}});
+  let receipt;
+  if(arg.p_action==='hint')a.hint_step++;
+  if(arg.p_action==='answer'){
+   const q=question(a.marks.length);assert.equal(arg.p_question,q.id);
+   const correct=arg.p_answer===(route==='algebra-1-3'?'1':'5');
+   const mark=!correct?'error':a.hint_step?'hint':'ok';a.marks.push(mark);
+   receipt={id:q.id,question:q,correct,independent:mark==='ok',mark,answer:route==='algebra-1-3'?'1':'5',explanation:'Применим правило.'};a.hint_step=0;
+   if(a.marks.length===total){a.finished=true;a.passed=a.marks.filter(x=>x==='ok').length>=(arg.p_step===4?8:3);if(a.passed&&p.stage===arg.p_stage&&p.step===arg.p_step){if(p.step===4){p.stage++;p.step=1;}else p.step++;}}
+  }
+  return {...p,...a,marks:[...a.marks],question:a.finished?null:question(a.marks.length),receipt,hint:a.hint_step?'Сложи показатели.':null};
+ }
  const questions=()=>Array.from({length:60},()=>({lines:[[10,30,100,30],[20,90,150,90]]}));globalThis.fetch=async(url,opts)=>{const name=url.split('/').at(-1);const arg=JSON.parse(opts.body);calls.push([name,arg.p_action]);let r;
  if(name==='mathoria_profile')r={role:'student',id:'test-only',login:'test-student',class_name:'7Т'};
  else if(name==='mathoria_home')r={route:'algebra-2-4',stage:2,daily:{state:'not_started',streak:{current:0,best:0}},pet:{adopted:true}};
@@ -72,11 +94,13 @@ test('fresh student startup, catalog from both entry points, 100-question run, t
   cafeBest=Math.max(cafeBest,score);cafePerfect=cafePerfect||perfect===20;
   r={score,guests,perfect,lives,best:cafeBest,shifts:arg.p_answers.length,perfect_done:cafePerfect,earned:false,reward_today:best>=30||cafeBest>=30};
  }
+ else if(name==='mathoria_algebra14'||name==='mathoria_statistics')r=mockAdventure(name,arg);
+ else if(name==='mathoria_reflect')r={eligible:true,done:true};
  else if(name==='mathoria_logout')r={ok:true};
  else throw Error('Unexpected mock RPC '+name+' '+arg.p_action);
  return {ok:true,json:async()=>r};};
  // Reuse the real entry module, not a reimplemented controller.
- await import('../js/main-013.js');
+ await import('../js/main-014.js');
  try{
   let arcade=await waitFor('#arcade');assert.equal(typeof arcade.onclick,'function');await pause();document.querySelector('#arcade').onclick();await waitFor('#arcade-lines');await pause();
   assert.equal(document.querySelector('#arcade-start'),null);assert.equal(document.querySelector('#arcade-best').textContent,'Личный рекорд: 0');
@@ -149,6 +173,37 @@ test('fresh student startup, catalog from both entry points, 100-question run, t
   }
   await waitFor('#cafe-leave');assert.equal(cafeSubmissions[1].length,3);assert.ok(cafeSubmissions[1].flat().every(x=>x===0));assert.equal(ticks.size,0);
   document.querySelector('#cafe-leave').onclick();await waitFor('#arcade-cafe');document.querySelector('#arcade-back').onclick();await waitFor('#room-fox');
+  // The same staged renderer is exercised from the actual new entry module.
+  document.querySelector('#room-back').onclick();await waitFor('#training');document.querySelector('#training').onclick();
+  document.querySelector('[data-adventure="algebra-1-1"]').onclick();await waitFor('[data-stage="3"]');
+  assert.ok(document.querySelector('[data-stage="4"]').disabled);assert.ok(!document.querySelector('[data-stage="2"]').disabled);
+  document.querySelector('[data-stage="3"]').onclick();await waitFor('[data-step="1"]');
+  assert.ok(document.querySelector('[data-step="4"]').disabled);
+  for(let step=1;step<=4;step++){
+   document.querySelector('[data-step="'+step+'"]').onclick();await waitFor('#stat-start');
+   assert.match(document.querySelector('#content').innerHTML,step===4?/Итоговое испытание/:/Вспомним правило/);
+   document.querySelector('#stat-start').onclick();await waitFor('#stat-input');
+   if(step===1){document.querySelector('#stat-hint').onclick();await pause();assert.match(document.querySelector('#content').innerHTML,/Сложи показатели/);}
+   for(let i=0;i<(step===4?10:4);i++){
+    document.querySelector('#stat-input').value='5';document.querySelector('#stat-answer').onsubmit({preventDefault(){}});await waitFor('#stat-next');
+    document.querySelector('#stat-next').onclick();
+   }
+   await waitFor('#stat-continue');assert.match(document.querySelector('#content').innerHTML,step===4?/Лига пройдена/:/Ступень освоена/);
+   assert.equal(!!document.querySelector('#stat-rest'),step===4);
+   document.querySelector('#stat-continue').onclick();
+  }
+  assert.ok(!document.querySelector('[data-stage="4"]').disabled);
+  document.querySelector('#stat-back').onclick();await waitFor('[data-adventure="algebra-1-3"]');
+  document.querySelector('[data-adventure="algebra-1-3"]').onclick();await waitFor('[data-stage="2"]');
+  document.querySelector('[data-stage="2"]').onclick();document.querySelector('[data-step="1"]').onclick();document.querySelector('#stat-start').onclick();await waitFor('#stat-answer');
+  let radio=document.querySelector('#stat-answer').querySelectorAll('input')[0];radio.checked=true;
+  assert.ok(!document.querySelector('#stat-input'));assert.match(document.querySelector('#content').innerHTML,/katex/);
+  document.querySelector('#stat-answer').onsubmit({preventDefault(){}});await waitFor('#stat-next');
+  assert.match(document.querySelector('#content').innerHTML,/Правильно!/);
+  document.querySelector('#stat-rank').onclick();document.querySelector('#stat-map').onclick();document.querySelector('#stat-back').onclick();
+  document.querySelector('[data-q="2"]').onclick();document.querySelector('[data-adventure="algebra-2-4"]').onclick();await waitFor('[data-stage="2"]');
+  document.querySelector('[data-stage="2"]').onclick();document.querySelector('[data-step="1"]').onclick();document.querySelector('#stat-start').onclick();await waitFor('#stat-input');
+  assert.ok(calls.some(([n,a])=>n==='mathoria_statistics'&&a==='start'));
   assert.ok(calls.some(([n,a])=>n==='mathoria_cafe'&&a==='finish'));
   assert.ok(calls.some(([n,a])=>n==='mathoria_arcade'&&a==='finish'));
  }finally{document.querySelector('#room-back')?.onclick?.();await document.querySelector('#exit')?.onclick?.();globalThis.setInterval=realSetInterval;globalThis.clearInterval=realClearInterval;}
