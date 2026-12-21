@@ -30,7 +30,8 @@ export function drawLines(canvas,lines){
  ctx.restore();
 }
 export function openArcade(el,back,fromRoom=false){
- let active=true,view='catalog',busy=false,run=null,qs=[],answers=[],s=initialGame(),remain=0,last=0,timer=null,prefetch=null,accept=false,info=null,limit=0,statusLoading=false,statusError=false,clockPaused=false,cafeInfo=null,cafeError=false;
+ let active=true,view='catalog',busy=false,run=null,qs=[],answers=[],s=initialGame(),remain=0,last=0,timer=null,prefetch=null,accept=false,info=null,limit=0,statusLoading=false,statusError=false,clockPaused=false,cafeInfo=null,cafeError=false,cafeLoading=false;
+ const powerInfo={mail:null,lab:null},powerError={mail:false,lab:false},powerLoading={mail:false,lab:false};
  const alive=()=>active&&el.isConnected;
  const clear=()=>{if(timer!==null){clearInterval(timer);document.removeEventListener('visibilitychange',resetClock);}timer=null;accept=false;};
  const bind=(id,fn)=>{const b=el.querySelector('#'+id);if(b)b.onclick=fn;};
@@ -46,7 +47,21 @@ export function openArcade(el,back,fromRoom=false){
  const example=[[50,150,270,50],[110,10,178,160]];
  const bestLabel=()=>info?'Личный рекорд: '+Number(info.best??0):statusError?'Рекорд недоступен':'Загружаем рекорд…';
  const cafeBest=()=>cafeInfo?'Личный рекорд: '+Number(cafeInfo.best)+(cafeInfo.active?' · Продолжить: '+(Number(cafeInfo.shifts)+1)+(Number(cafeInfo.shifts)<20?'/20':''):''):cafeError?'Рекорд недоступен':'Загружаем рекорд…';
- async function loadCafeStatus(){try{cafeInfo=await call('mathoria_cafe',{p_action:'status'});}catch{cafeError=true;}if(alive()&&view==='catalog'){const b=el.querySelector('#arcade-cafe-best');if(b)b.textContent=cafeBest();}}
+ const powerBest=game=>powerInfo[game]?'Личный рекорд: '+Number(powerInfo[game].best??0)+(powerInfo[game].active?' · Продолжить: '+(game==='lab'?'эксперимент ':'посылка ')+(Number(powerInfo[game].rounds)+1):''):powerError[game]?'Рекорд недоступен':'Загружаем рекорд…';
+ const hasStatusError=()=>statusError||cafeError||powerError.mail||powerError.lab;
+ async function loadCafeStatus(){
+  if(!alive()||cafeLoading)return;
+  cafeLoading=true;cafeError=false;
+  try{cafeInfo=await call('mathoria_cafe',{p_action:'status'});}catch{cafeError=true;}
+  finally{cafeLoading=false;updateStatus();}
+ }
+ async function loadPowerStatus(game){
+  if(!alive()||powerLoading[game])return;
+  powerLoading[game]=true;powerError[game]=false;
+  try{powerInfo[game]=await call('mathoria_game15',{p_game:game,p_action:'status'});}catch{powerError[game]=true;}
+  finally{powerLoading[game]=false;updateStatus();}
+ }
+ function loadAllStatus(){loadStatus();loadCafeStatus();loadPowerStatus('mail');loadPowerStatus('lab');}
  function power(game){active=false;clear();openPowerArcade(el,()=>openArcade(el,back,fromRoom),game);}
  function cafe(){active=false;clear();openCafe(el,()=>openArcade(el,back,fromRoom));}
  const rewardLabel=()=>info?.reward_today?'✓ Награда сегодня получена':'30 очков — дополнительная порция еды (1 раз в день)';
@@ -54,19 +69,23 @@ export function openArcade(el,back,fromRoom=false){
   if(!alive()||!['catalog','menu'].includes(view))return;
   const best=el.querySelector('#arcade-best');if(best)best.textContent=bestLabel();
   const reward=el.querySelector('#arcade-reward');if(reward)reward.textContent=rewardLabel();
-  const retry=el.querySelector('#arcade-status-retry');if(retry)retry.hidden=!statusError;
+  if(view==='catalog'){
+   const cafeBestNode=el.querySelector('#arcade-cafe-best');if(cafeBestNode)cafeBestNode.textContent=cafeBest();
+   for(const game of ['mail','lab']){const node=el.querySelector('#arcade-'+game+'-best');if(node)node.textContent=powerBest(game);}
+  }
+  const retry=el.querySelector('#arcade-status-retry');if(retry)retry.hidden=!hasStatusError();
  }
  function catalog(){
   if(!alive())return;
   view='catalog';clear();
-  shell(`<h2>Аркада</h2><div class="arcade-catalog"><button class="arcade-game-card" id="arcade-lines"><span class="arcade-card-icon"><canvas id="arcade-icon-lines" width="320" height="200" aria-hidden="true"></canvas></span><span class="arcade-card-title">Прямые</span><span class="arcade-card-record" id="arcade-best">${bestLabel()}</span></button><button class="arcade-game-card" id="arcade-cafe"><span class="arcade-card-icon cafe-card-icon" aria-hidden="true"><span>🦊</span><span>🍔 🍕 🍩</span></span><span class="arcade-card-title">Лисье кафе</span><span class="arcade-card-record" id="arcade-cafe-best">${cafeBest()}</span></button><button class="arcade-game-card" id="arcade-mail"><span class="arcade-card-icon power-card-icon">📮</span><span class="arcade-card-title">Лисья почта</span><span class="arcade-card-record">Последняя цифра степени</span></button><button class="arcade-game-card" id="arcade-lab"><span class="arcade-card-icon power-card-icon lab-icon">⚗️</span><span class="arcade-card-title">Лисья лаборатория</span><span class="arcade-card-record">Свойства степеней</span></button></div><button class="secondary arcade-status-retry" id="arcade-status-retry" ${statusError?'':'hidden'}>Обновить рекорд</button>`);
+  shell(`<h2>Аркада</h2><div class="arcade-catalog"><button class="arcade-game-card" id="arcade-lines"><span class="arcade-card-icon"><canvas id="arcade-icon-lines" width="320" height="200" aria-hidden="true"></canvas></span><span class="arcade-card-title">Лисьи маршруты</span><span class="arcade-card-record" id="arcade-best">${bestLabel()}</span></button><button class="arcade-game-card" id="arcade-cafe"><span class="arcade-card-icon cafe-card-icon" aria-hidden="true"><span>🦊</span><span>🍔 🍕 🍩</span></span><span class="arcade-card-title">Лисье кафе</span><span class="arcade-card-record" id="arcade-cafe-best">${cafeBest()}</span></button><button class="arcade-game-card" id="arcade-mail"><span class="arcade-card-icon power-card-icon">📮</span><span class="arcade-card-title">Лисья почта</span><span class="arcade-card-record" id="arcade-mail-best">${powerBest('mail')}</span></button><button class="arcade-game-card" id="arcade-lab"><span class="arcade-card-icon power-card-icon lab-icon">⚗️</span><span class="arcade-card-title">Лисья лаборатория</span><span class="arcade-card-record" id="arcade-lab-best">${powerBest('lab')}</span></button></div><button class="secondary arcade-status-retry" id="arcade-status-retry" ${hasStatusError()?'':'hidden'}>Обновить рекорды</button>`);
   drawLines(el.querySelector('#arcade-icon-lines'),example);
-  bind('arcade-lines',menu);bind('arcade-cafe',cafe);bind('arcade-mail',()=>power('mail'));bind('arcade-lab',()=>power('lab'));bind('arcade-status-retry',loadStatus);
+  bind('arcade-lines',menu);bind('arcade-cafe',cafe);bind('arcade-mail',()=>power('mail'));bind('arcade-lab',()=>power('lab'));bind('arcade-status-retry',loadAllStatus);
  }
  function menu(){
   if(!alive()||busy)return;
   view='menu';clear();
-  shell(`<h2>Прямые</h2><div class="arcade-menu-preview"><canvas id="arcade-example" width="640" height="400" aria-label="Пример расположения прямых"></canvas></div><div class="arcade-menu-stats"><strong id="arcade-best">${bestLabel()}</strong><span id="arcade-reward">${rewardLabel()}</span></div><p>3 жизни. Определи взаимное расположение прямых, даже если их видимые части не соприкасаются.</p><p class="muted">+1 за ответ · +10 за каждые 5 подряд · +20 вместо +10 за каждые 10 подряд.</p><button id="arcade-start" class="wide">Играть</button>`);
+  shell(`<h2>Лисьи маршруты</h2><div class="arcade-menu-preview"><canvas id="arcade-example" width="640" height="400" aria-label="Пример расположения прямых"></canvas></div><div class="arcade-menu-stats"><strong id="arcade-best">${bestLabel()}</strong><span id="arcade-reward">${rewardLabel()}</span></div><p>3 жизни. Определи взаимное расположение прямых, даже если их видимые части не соприкасаются.</p><p class="muted">+1 за ответ · +10 за каждые 5 подряд · +20 вместо +10 за каждые 10 подряд.</p><button id="arcade-start" class="wide">Играть</button>`);
   drawLines(el.querySelector('#arcade-example'),example);bind('arcade-start',start);
  }
  async function loadStatus(){
@@ -108,5 +127,5 @@ export function openArcade(el,back,fromRoom=false){
  async function save(){if(!alive()||!['game','retry'].includes(view))return;view='saving';shell('<h2>Сохраняем результат…</h2>');try{const r=await call('mathoria_arcade',{p_action:'finish',p_run:run,p_answers:answers});if(!alive())return;view='result';info=r;statusError=false;
   shell(`<h2>Игра завершена</h2><div class="arcade-result-score">${Number(r.score)}</div><p style="text-align:center">Очки · Рекорд: ${Number(r.best)} · Лучшая серия: ${Number(r.max_streak)}</p><div class="notice">${r.earned?'🎁 Получена дополнительная порция еды для питомца!':r.reward_today?'Награда на сегодня уже получена.':'Набери 30 очков, чтобы получить сегодняшнюю дополнительную порцию.'}</div><button id="arcade-again" class="wide">Играть снова</button><button id="arcade-leave" class="secondary wide">К выбору игр</button>`);bind('arcade-again',menu);bind('arcade-leave',catalog);
  }catch(e){if(!alive())return;view='retry';shell('<h2>Не удалось сохранить результат</h2><p>Попробуй отправить его ещё раз.</p><button id="arcade-save" class="wide">Повторить</button>');bind('arcade-save',save);err(e);}}
- catalog();loadStatus();loadCafeStatus();
+ catalog();loadAllStatus();
 }

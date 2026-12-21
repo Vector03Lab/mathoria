@@ -135,6 +135,10 @@ test('fresh student startup, catalog from both entry points, 100-question run, t
  try{
   let arcade=await waitFor('#arcade');assert.equal(typeof arcade.onclick,'function');await pause();document.querySelector('#arcade').onclick();await waitFor('#arcade-lines');await pause();
   assert.equal(document.querySelector('#arcade-start'),null);assert.equal(document.querySelector('#arcade-best').textContent,'Личный рекорд: 0');
+  assert.equal(document.querySelector('#arcade-mail-best').textContent,'Личный рекорд: 0');
+  assert.equal(document.querySelector('#arcade-lab-best').textContent,'Личный рекорд: 0');
+  assert.match(document.querySelector('#content').innerHTML,/Лисьи маршруты/);
+  assert.doesNotMatch(document.querySelector('#content').innerHTML,/Последняя цифра степени|Свойства степеней/);
   document.querySelector('#arcade-lines').onclick();await waitFor('#arcade-start');
   document.querySelector('#arcade-back').onclick();await waitFor('#arcade-lines');
   document.querySelector('#arcade-lines').onclick();document.querySelector('#arcade-start').onclick();await waitFor('#arcade-choice-1');
@@ -176,19 +180,19 @@ test('fresh student startup, catalog from both entry points, 100-question run, t
   document.querySelector('#arcade-lab').onclick();await waitFor('#pa-start');await pause();document.querySelector('#pa-start').onclick();await waitFor('#lab-brew');
   for(let i=1;i<=21;i++){
    const ingredient=document.querySelector('[data-card="1"]');ingredient.onclick();assert.equal(document.querySelector('[data-card="1"]'),ingredient);
-   if(i===15){document.querySelector('#pa-back').onclick();await waitFor('#arcade-lab');document.querySelector('#arcade-lab').onclick();await waitFor('#pa-start');await pause();document.querySelector('#pa-start').onclick();await waitFor('#lab-brew');assert.equal(document.querySelector('[data-card="1"]').disabled,true);assert.equal(games.get('lab').rounds,14);}
+   if(i===15){document.querySelector('#pa-back').onclick();await waitFor('#arcade-lab');await pause();assert.equal(document.querySelector('#arcade-lab-best').textContent,'Личный рекорд: 70 · Продолжить: эксперимент 15');document.querySelector('#arcade-lab').onclick();await waitFor('#pa-start');await pause();document.querySelector('#pa-start').onclick();await waitFor('#lab-brew');assert.equal(document.querySelector('[data-card="1"]').disabled,true);assert.equal(games.get('lab').rounds,14);}
    document.querySelector('[data-card="2"]').onclick();document.querySelector('#lab-brew').onclick();await waitFor('#pa-next');
    if(i===20)assert.match(document.querySelector('#content').innerHTML,/Юный алхимик/);
    document.querySelector('#pa-next').onclick();await waitFor('#lab-brew');
   }
   assert.equal(games.get('lab').rounds,21);assert.equal(games.get('lab').result,null);
-  document.querySelector('#pa-finish').onclick();await waitFor('#pa-leave');document.querySelector('#pa-leave').onclick();await waitFor('#arcade-mail');
+  document.querySelector('#pa-finish').onclick();await waitFor('#pa-leave');document.querySelector('#pa-leave').onclick();await waitFor('#arcade-mail');await pause();assert.equal(document.querySelector('#arcade-lab-best').textContent,'Личный рекорд: 105');
   // Mail: resumed on same round, three wrong answers close the game, no orphan timer.
   document.querySelector('#arcade-mail').onclick();await waitFor('#pa-start');await pause();document.querySelector('#pa-start').onclick();await waitFor('[data-bin="8"]');
   let mailButton=document.querySelector('[data-bin="8"]'),mailBoard=document.querySelector('.power-arcade15');
   mailButton.onclick();mailButton.onclick();await pause();assert.equal(games.get('mail').rounds,1);
   assert.equal(document.querySelector('[data-bin="8"]'),mailButton);assert.equal(document.querySelector('.power-arcade15'),mailBoard);
-  document.querySelector('#pa-back').onclick();await waitFor('#arcade-mail');document.querySelector('#arcade-mail').onclick();await waitFor('#pa-start');await pause();document.querySelector('#pa-start').onclick();await waitFor('[data-bin="8"]');
+  document.querySelector('#pa-back').onclick();await waitFor('#arcade-mail');await pause();assert.equal(document.querySelector('#arcade-mail-best').textContent,'Личный рекорд: 1 · Продолжить: посылка 2');document.querySelector('#arcade-mail').onclick();await waitFor('#pa-start');await pause();document.querySelector('#pa-start').onclick();await waitFor('[data-bin="8"]');
   assert.equal(games.get('mail').rounds,1);
   mailButton=document.querySelector('[data-bin="8"]');mailBoard=document.querySelector('.power-arcade15');
   mailFail=true;mailButton.onclick();await pause();assert.equal(games.get('mail').rounds,1);assert.equal(document.querySelector('#mail-retry').hidden,false);assert.equal(document.querySelector('.power-arcade15'),mailBoard);
@@ -202,7 +206,7 @@ test('fresh student startup, catalog from both entry points, 100-question run, t
    mailButton.onclick();await pause();assert.equal(games.get('mail').rounds,i);assert.equal(document.querySelector('.power-arcade15'),mailBoard);assert.equal(document.querySelector('[data-bin="8"]'),mailButton);
   }
   for(let i=0;i<3;i++){document.querySelector('[data-bin="0"]').onclick();await pause();}
-  await waitFor('#pa-leave');assert.equal(games.get('mail').lives,0);assert.equal(ticks.size,0);document.querySelector('#pa-leave').onclick();await waitFor('#arcade-back');
+  await waitFor('#pa-leave');assert.equal(games.get('mail').lives,0);assert.equal(ticks.size,0);document.querySelector('#pa-leave').onclick();await waitFor('#arcade-back');await pause();assert.equal(document.querySelector('#arcade-mail-best').textContent,'Личный рекорд: 72');
   document.querySelector('#arcade-back').onclick();await waitFor('#room-achievements');await pause();document.querySelector('#room-achievements').onclick();await waitFor('#awards-back');assert.match(document.querySelector('#content').innerHTML,/Юный алхимик/);assert.match(document.querySelector('#content').innerHTML,/Получено/);
   document.querySelector('[data-category="daily"]').onclick();assert.match(document.querySelector('#content').innerHTML,/2 \/ 10/);assert.match(document.querySelector('#content').innerHTML,/aria-valuenow="2"/);
   document.querySelector('#awards-back').onclick();await waitFor('#play-pet');document.querySelector('#play-pet').onclick();await waitFor('#arcade-cafe');await pause();
