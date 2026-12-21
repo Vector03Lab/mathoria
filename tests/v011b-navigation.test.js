@@ -25,9 +25,9 @@ const pause=()=>new Promise(resolve=>setImmediate(resolve));
 async function waitFor(selector){for(let i=0;i<30;i++){let el=document.querySelector(selector);if(el)return el;await pause();}throw Error('Missing '+selector);}
 test('startup uses unique, present module and stylesheet paths',()=>{
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
- assert.match(html,/main-014\.js/);assert.match(html,/main-013\.css/);assert.match(html,/Не удалось загрузить Mathoria/);
+ assert.match(html,/main-014a\.js/);assert.match(html,/main-013\.css/);assert.match(html,/Не удалось загрузить Mathoria/);
  for(const name of ['main','home','arcade','pet-room','break','powers','daily','statistics','cafe','algebra-content']){
-  const file=new URL('../js/'+name+(['main','powers','statistics','algebra-content'].includes(name)?'-014.js':['arcade','cafe'].includes(name)?'-013.js':'-011b.js'),import.meta.url);assert.ok(existsSync(file));
+  const file=new URL('../js/'+name+(['main','arcade','cafe'].includes(name)?'-014a.js':['powers','statistics','algebra-content'].includes(name)?'-014.js':'-011b.js'),import.meta.url);assert.ok(existsSync(file));
   for(const m of readFileSync(file,'utf8').matchAll(/from ['"](\.\/[^'"]+)['"]/g))assert.ok(existsSync(new URL(m[1].split('?')[0],file)),m[1]);
  }
 });
@@ -44,8 +44,8 @@ test('fresh student startup, catalog from both entry points, 100-question run, t
  body.innerHTML='<main id="app"></main><aside id="pet-dock"></aside>';
  globalThis.window=globalThis;globalThis.matchMedia=()=>({matches:true});globalThis.Image=class{};
  const storage=new Map([['mathoria.session.v1','fictional-token']]);globalThis.localStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};globalThis.sessionStorage=globalThis.localStorage;
- const calls=[];let best=0,runCount=0,submissions=[],cafeBest=0,cafePerfect=false,cafeSubmissions=[],cafeStartCount=0;
- const {cafeNeed,scoreShift}=await import('../js/cafe-013.js');
+ const calls=[];let best=0,runCount=0,submissions=[],cafeBest=0,cafePerfect=false,cafeSubmissions=[],cafeStartCount=0,cafeRun=null,cafeFailBefore=false,cafeFailAfter=false,cafeFinishCount=0;
+ const {cafeNeed,scoreShift}=await import('../js/cafe-014a.js');
  const cafeQuestions=()=>Array.from({length:20},(_,i)=>{
   const mode=i<3?'tickets':i<6?'absolute':i<9?'percent':i<12?'ratio':i<15?'missing':i<18?'polygon':'percent';
   const freq=i<3?[2,3,3]:mode==='percent'||mode==='ratio'?[9,12,13,16]:[2,3,5,6];
@@ -86,13 +86,26 @@ test('fresh student startup, catalog from both entry points, 100-question run, t
   let score=0,streak=0,max_streak=0;for(const choice of arg.p_answers){if(choice!==1){streak=0;continue;}streak++;max_streak=Math.max(max_streak,streak);score+=1+(streak%10===0?20:streak%5===0?10:0);}
   best=Math.max(best,score);r={score,best,max_streak,earned:score>=30,reward_today:best>=30};
  }
- else if(name==='mathoria_cafe'&&arg.p_action==='status')r={best:cafeBest,perfect_done:cafePerfect,reward_today:best>=30||cafeBest>=30};
- else if(name==='mathoria_cafe'&&arg.p_action==='start'){cafeStartCount++;r={id:'cafe-'+cafeStartCount,questions:cq};}
- else if(name==='mathoria_cafe'&&arg.p_action==='finish'){
-  cafeSubmissions.push(arg.p_answers);let score=0,guests=0,perfect=0,lives=3;
-  arg.p_answers.forEach((s,i)=>{const v=scoreShift(cq[i],s);score+=v.score;guests+=v.served;if(v.perfect)perfect++;else lives--;});
-  cafeBest=Math.max(cafeBest,score);cafePerfect=cafePerfect||perfect===20;
-  r={score,guests,perfect,lives,best:cafeBest,shifts:arg.p_answers.length,perfect_done:cafePerfect,earned:false,reward_today:best>=30||cafeBest>=30};
+ else if(name==='mathoria_cafe'){
+  const meta=()=>({best:cafeBest,perfect_done:cafePerfect,reward_today:best>=30||cafeBest>=30});
+  const tally=()=>{let score=0,guests=0,perfect=0,lives=3;
+   cafeRun.answers.forEach((s,i)=>{const v=scoreShift(cq[i],s);score+=v.score;guests+=v.served;if(v.perfect)perfect++;else lives--;});
+   return {score,guests,perfect,lives,shifts:cafeRun.answers.length};
+  };
+  const pack=(withQuestions=false)=>({...tally(),...meta(),id:cafeRun.id,answers:structuredClone(cafeRun.answers),result:cafeRun.result,...(withQuestions?{questions:cq}:{})});
+  const finishCafe=()=>{if(cafeRun.result)return cafeRun.result;const t=tally();cafeBest=Math.max(cafeBest,t.score);cafePerfect=cafePerfect||t.perfect===20;cafeSubmissions.push(structuredClone(cafeRun.answers));cafeFinishCount++;cafeRun.result={...t,...meta(),earned:false};return cafeRun.result;};
+  if(arg.p_action==='status')r=cafeRun&&!cafeRun.result?{...tally(),...meta(),active:true,id:cafeRun.id}:{...meta(),active:false,last_result:cafeRun?.result??null};
+  else if(arg.p_action==='start'){if(!cafeRun||cafeRun.result){cafeStartCount++;cafeRun={id:'cafe-'+cafeStartCount,answers:[],result:null};}r=pack(true);}
+  else if(arg.p_action==='resume'){assert.equal(arg.p_run,cafeRun.id);r=pack(true);}
+  else if(arg.p_action==='checkpoint'){
+   assert.equal(arg.p_run,cafeRun.id);
+   if(cafeFailBefore){cafeFailBefore=false;return {ok:false};}
+   const {shift,stock}=arg.p_answers;
+   if(shift>cafeRun.answers.length){assert.equal(shift,cafeRun.answers.length+1);assert.equal(cafeRun.result,null);cafeRun.answers.push([...stock]);const t=tally();if(t.lives===0||t.shifts===20)finishCafe();}
+   if(cafeFailAfter){cafeFailAfter=false;return {ok:false};}
+   r=pack();
+  }else if(arg.p_action==='finish'){assert.equal(arg.p_run,cafeRun.id);r=finishCafe();}
+  else throw Error('Unexpected cafe action '+arg.p_action);
  }
  else if(name==='mathoria_algebra14'||name==='mathoria_statistics')r=mockAdventure(name,arg);
  else if(name==='mathoria_reflect')r={eligible:true,done:true};
@@ -100,7 +113,7 @@ test('fresh student startup, catalog from both entry points, 100-question run, t
  else throw Error('Unexpected mock RPC '+name+' '+arg.p_action);
  return {ok:true,json:async()=>r};};
  // Reuse the real entry module, not a reimplemented controller.
- await import('../js/main-014.js');
+ await import('../js/main-014a.js');
  try{
   let arcade=await waitFor('#arcade');assert.equal(typeof arcade.onclick,'function');await pause();document.querySelector('#arcade').onclick();await waitFor('#arcade-lines');await pause();
   assert.equal(document.querySelector('#arcade-start'),null);assert.equal(document.querySelector('#arcade-best').textContent,'Личный рекорд: 0');
@@ -147,6 +160,30 @@ test('fresh student startup, catalog from both entry points, 100-question run, t
   for(let i=0;i<20;i++){
    if(i===6){await waitFor('#cafe-lesson-next');assert.match(document.querySelector('#content').innerHTML,/18% от 50/);document.querySelector('#cafe-lesson-next').onclick();}
    await waitFor('#cafe-open');
+   if(i===14){
+    // Simulate the phone at shift 15: some stock entered, then the tab is
+    // discarded. Persisted draft and server run survive a fresh controller.
+    assert.equal(cafeRun.answers.length,14);const prior=structuredClone(cafeRun.answers),id=cafeRun.id;
+    document.querySelector('[data-plus="1"]').onclick();now+=5000;timerTick();
+    const time=document.querySelector('#cafe-seconds').textContent;assert.equal(time,'25 с');
+    const draft=JSON.parse(storage.get('mathoria.cafe.draft.v14a.'+id));assert.equal(draft.shift,15);assert.equal(draft.stock[0],1);
+    // First verify the normal save-and-exit path (no finish call).
+    document.querySelector('#cafe-back').onclick();await waitFor('#arcade-cafe');await pause();
+    assert.equal(cafeRun.result,null);assert.deepEqual(cafeRun.answers,prior);
+    assert.match(document.querySelector('#arcade-cafe-best').textContent,/15\/20/);
+    document.querySelector('#arcade-cafe').onclick();await waitFor('#cafe-start');await pause();
+    assert.match(document.querySelector('#cafe-start').textContent,/Продолжить · смена 15/);
+    document.querySelector('#cafe-start').onclick();await waitFor('#cafe-open');
+    assert.equal(cafeRun.id,id);assert.equal(document.querySelector('#cafe-portion-1').value,1);
+    assert.equal(document.querySelector('#cafe-seconds').textContent,time);
+    assert.deepEqual(cafeRun.answers,prior);
+    // Now simulate storage-free device switch: only the current draft is lost.
+    document.querySelector('#cafe-back').onclick();await waitFor('#arcade-cafe');
+    storage.delete('mathoria.cafe.draft.v14a.'+id);
+    document.querySelector('#arcade-cafe').onclick();await waitFor('#cafe-start');await pause();
+    document.querySelector('#cafe-start').onclick();await waitFor('#cafe-open');
+    assert.equal(cafeRun.id,id);assert.equal(cafeRun.answers.length,14);assert.equal(document.querySelector('#cafe-portion-1').value,0);
+   }
    const expected=cafeNeed(cq[i]);
    if(i===0){
     // Button-based preparation uses dish ids, not position.
@@ -156,11 +193,23 @@ test('fresh student startup, catalog from both entry points, 100-question run, t
     for(const id of cq[i].kitchen){const field=document.querySelector('#cafe-portion-'+id);field.value=String(expected[id-1]);field.oninput();}
    }
    assert.equal(document.querySelector('#cafe-open').disabled,false);
+   if(i===14)cafeFailBefore=true;
+   if(i===15)cafeFailAfter=true;
    document.querySelector('#cafe-open').onclick();
+   if(i===14||i===15){
+    await waitFor('#cafe-retry-shift');
+    assert.equal(cafeRun.answers.length,i===14?14:16);
+    const id=cafeRun.id;
+    assert.equal(JSON.parse(storage.get('mathoria.cafe.draft.v14a.'+id)).pending,true);
+    document.querySelector('#cafe-back').onclick();await waitFor('#arcade-cafe');
+    document.querySelector('#arcade-cafe').onclick();await waitFor('#cafe-start');await pause();
+    document.querySelector('#cafe-start').onclick();
+    if(i===15){await waitFor('#cafe-open');assert.equal(cafeRun.answers.length,16);continue;}
+   }
    await waitFor('#cafe-skip');document.querySelector('#cafe-skip').onclick();await waitFor('#cafe-next');
    document.querySelector('#cafe-next').onclick();
   }
-  await waitFor('#cafe-leave');assert.equal(cafeSubmissions[0].length,20);assert.ok(cafePerfect);
+  await waitFor('#cafe-leave');assert.equal(cafeSubmissions[0].length,20);assert.ok(cafePerfect);assert.equal(cafeStartCount,1);assert.equal(cafeFinishCount,1);
   assert.ok(cafeBest>100);assert.match(document.querySelector('#content').innerHTML,/20 идеальных смен/);
   document.querySelector('#cafe-leave').onclick();await waitFor('#arcade-cafe');await pause();
   assert.equal(document.querySelector('#arcade-cafe-best').textContent,'Личный рекорд: '+cafeBest);
@@ -170,6 +219,10 @@ test('fresh student startup, catalog from both entry points, 100-question run, t
   for(let i=0;i<3;i++){
    if(i===0){visibility(true);now+=50000;visibility(false);timerTick();assert.ok(document.querySelector('#cafe-open'));}
    now+=31000;timerTick();await waitFor('#cafe-skip');document.querySelector('#cafe-skip').onclick();await waitFor('#cafe-next');document.querySelector('#cafe-next').onclick();
+   if(i===0){assert.match(document.querySelector('#content').innerHTML,/⭐⭐☆/);
+    document.querySelector('#cafe-back').onclick();await waitFor('#arcade-cafe');document.querySelector('#arcade-cafe').onclick();await waitFor('#cafe-start');await pause();document.querySelector('#cafe-start').onclick();await waitFor('#cafe-open');
+    assert.match(document.querySelector('#content').innerHTML,/⭐⭐☆/);assert.equal(cafeRun.answers.length,1);}
+
   }
   await waitFor('#cafe-leave');assert.equal(cafeSubmissions[1].length,3);assert.ok(cafeSubmissions[1].flat().every(x=>x===0));assert.equal(ticks.size,0);
   document.querySelector('#cafe-leave').onclick();await waitFor('#arcade-cafe');document.querySelector('#arcade-back').onclick();await waitFor('#room-fox');
@@ -204,7 +257,56 @@ test('fresh student startup, catalog from both entry points, 100-question run, t
   document.querySelector('[data-q="2"]').onclick();document.querySelector('[data-adventure="algebra-2-4"]').onclick();await waitFor('[data-stage="2"]');
   document.querySelector('[data-stage="2"]').onclick();document.querySelector('[data-step="1"]').onclick();document.querySelector('#stat-start').onclick();await waitFor('#stat-input');
   assert.ok(calls.some(([n,a])=>n==='mathoria_statistics'&&a==='start'));
-  assert.ok(calls.some(([n,a])=>n==='mathoria_cafe'&&a==='finish'));
+  assert.ok(calls.some(([n,a])=>n==='mathoria_cafe'&&a==='checkpoint'));assert.ok(calls.some(([n,a])=>n==='mathoria_cafe'&&a==='resume'));
   assert.ok(calls.some(([n,a])=>n==='mathoria_arcade'&&a==='finish'));
  }finally{document.querySelector('#room-back')?.onclick?.();await document.querySelector('#exit')?.onclick?.();globalThis.setInterval=realSetInterval;globalThis.clearInterval=realClearInterval;}
+});
+
+test('phone page discarded at shift 15: fresh controller restores confirmed game and same-device kitchen without charging rest time',async()=>{
+ const body=new Element('body'),events=new Map(),windowEvents=new Map(),storage=new Map([['mathoria.session.v1','reload-test-token']]);
+ const listen=(m,name,fn)=>{if(!m.has(name))m.set(name,new Set());m.get(name).add(fn);};
+ const emit=(m,name)=>{for(const fn of m.get(name)??[])fn();};
+ globalThis.document={body,hidden:false,querySelector:s=>body.querySelector(s),createElement:t=>new Element(t),addEventListener:(n,f)=>listen(events,n,f),removeEventListener:(n,f)=>events.get(n)?.delete(f)};
+ globalThis.window=globalThis;globalThis.addEventListener=(n,f)=>listen(windowEvents,n,f);globalThis.removeEventListener=(n,f)=>windowEvents.get(n)?.delete(f);
+ globalThis.localStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};
+ let now=1000;Object.defineProperty(globalThis,'performance',{value:{now:()=>now},configurable:true});
+ const realSetInterval=globalThis.setInterval,realClearInterval=globalThis.clearInterval,timers=new Map();
+ globalThis.setInterval=(fn,ms)=>{const id={};timers.set(id,fn);return id;};globalThis.clearInterval=id=>timers.delete(id);
+ const q={mode:'tickets',total:8,kitchen:[3,1,2],orders:[1,3,2,1,1,3,2,3],entries:[],time:30};
+ const qs=Array.from({length:20},()=>structuredClone(q)),answers=Array.from({length:14},(_,i)=>i===3?[0,0,0]:[3,2,3]);
+ const saved={id:'phone-run',active:true,shifts:14,lives:2,score:169,guests:104,perfect:13,best:0,perfect_done:false,reward_today:false};
+ globalThis.fetch=async(url,opts)=>{
+  const rpc=url.split('/').at(-1),arg=JSON.parse(opts.body);
+  assert.equal(arg.p_token,'reload-test-token');
+  if(rpc==='mathoria_profile')return {ok:true,json:async()=>({id:'reload-test',role:'student'})};
+  assert.equal(rpc,'mathoria_cafe');
+  if(arg.p_action==='status')return {ok:true,json:async()=>saved};
+  assert.equal(arg.p_action,'resume');assert.equal(arg.p_run,saved.id);
+  return {ok:true,json:async()=>({...saved,questions:qs,answers:structuredClone(answers),result:null})};
+ };
+ const {restore}=await import('../js/api.js?v=004b');await restore();const {openCafe}=await import('../js/cafe-014a.js');
+ try{
+  body.innerHTML='<main id="reload-host"></main>';
+  openCafe(document.querySelector('#reload-host'),()=>{});await waitFor('#cafe-start');await pause();
+  document.querySelector('#cafe-start').onclick();await waitFor('#cafe-open');
+  document.querySelector('[data-plus="1"]').onclick();document.querySelector('[data-plus="3"]').onclick();
+  now+=6500;for(const tick of timers.values())tick();
+  assert.equal(document.querySelector('#cafe-seconds').textContent,'24 с');
+  // Phone backgrounds the page; OS destroys it. No in-game back/finish click.
+  document.hidden=true;emit(events,'visibilitychange');emit(windowEvents,'pagehide');
+  const draft=JSON.parse(storage.get('mathoria.cafe.draft.v14a.phone-run'));assert.equal(draft.remaining,23.5);
+  timers.clear();events.clear();windowEvents.clear();body.innerHTML='<main id="reload-host"></main>';
+  now+=300000;document.hidden=false;
+  openCafe(document.querySelector('#reload-host'),()=>{});await waitFor('#cafe-start');await pause();
+  assert.match(document.querySelector('#cafe-start').textContent,/15\/20/);
+  document.querySelector('#cafe-start').onclick();await waitFor('#cafe-open');
+  assert.match(document.querySelector('#reload-host').innerHTML,/⭐⭐☆/);
+  assert.match(document.querySelector('#reload-host').innerHTML,/>169</);
+  assert.equal(document.querySelector('#cafe-seconds').textContent,'24 с');
+  assert.equal(document.querySelector('#cafe-portion-1').value,1);
+  assert.equal(document.querySelector('#cafe-portion-3').value,1);
+ }finally{
+  timers.clear();globalThis.setInterval=realSetInterval;globalThis.clearInterval=realClearInterval;
+  delete globalThis.addEventListener;delete globalThis.removeEventListener;
+ }
 });
