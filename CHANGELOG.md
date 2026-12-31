@@ -170,3 +170,4 @@
 - Pet room left pose uses the original sprite intact; right pose mirrors the tail layer only, with pose-synchronized layers for head/ear/feeding reactions.
 - Arcade server status errors shown in the menu.
 - Test real entry module and callbacks with mocked DOM and RPC: home arcade, game, pet room, two tail toggles, play-to-arcade and return.
+Deployment retry
