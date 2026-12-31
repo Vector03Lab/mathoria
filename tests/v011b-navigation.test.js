@@ -25,9 +25,9 @@ const pause=()=>new Promise(resolve=>setImmediate(resolve));
 async function waitFor(selector){for(let i=0;i<30;i++){let el=document.querySelector(selector);if(el&&!el.hidden)return el;await pause();}throw Error('Missing '+selector);}
 test('startup uses unique, present module and stylesheet paths',()=>{
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
- assert.match(html,/main-017\.js/);assert.match(html,/main-016\.css/);assert.match(html,/Не удалось загрузить Mathoria/);
+ assert.match(html,/main-017a\.js/);assert.match(html,/main-016\.css/);assert.match(html,/Не удалось загрузить Mathoria/);
  for(const name of ['main','home','arcade','pet-room','break','powers','daily','statistics','cafe','algebra-content']){
-  const file=new URL('../js/'+name+(['main','home','powers','statistics'].includes(name)?'-017.js':name==='arcade'?'-017.js':['cafe','pet-room'].includes(name)?'-015.js':name==='algebra-content'?'-014.js':'-011b.js'),import.meta.url);assert.ok(existsSync(file));
+  const file=new URL('../js/'+name+(['main','powers','statistics','arcade'].includes(name)?'-017a.js':name==='home'?'-017.js':['cafe','pet-room'].includes(name)?'-015.js':name==='algebra-content'?'-014.js':'-011b.js'),import.meta.url);assert.ok(existsSync(file));
   for(const m of readFileSync(file,'utf8').matchAll(/from ['"](\.\/[^'"]+)['"]/g))assert.ok(existsSync(new URL(m[1].split('?')[0],file)),m[1]);
  }
 });
@@ -55,7 +55,9 @@ test('fresh student startup, catalog from both entry points, 100-question run, t
  });
  const cq=cafeQuestions();
  const routes={'algebra-1-1':{stage:3,step:1},'algebra-1-3':{stage:2,step:1},'algebra-2-4':{stage:2,step:1},'algebra-3-1':{stage:1,step:1}};
- const fsuBank=JSON.parse(readFileSync(new URL('../supabase/migrations/017_fsu_adventure_and_mail.sql',import.meta.url),'utf8').match(/\$fsu_bank\$([\s\S]*?)\$fsu_bank\$/)[1]);
+ const oldFsuBank=JSON.parse(readFileSync(new URL('../supabase/migrations/017_fsu_adventure_and_mail.sql',import.meta.url),'utf8').match(/\$fsu_bank\$([\s\S]*?)\$fsu_bank\$/)[1]);
+ const repairSQL=readFileSync(new URL('../supabase/migrations/017a_fsu_audit.sql',import.meta.url),'utf8');
+ const fsuBank=[...oldFsuBank.filter(t=>t.stage!==1),...JSON.parse(repairSQL.match(/\$fsu_repair_bank\$([\s\S]*?)\$fsu_repair_bank\$/)[1])];
  const fsuQ=(stage,step,i)=>fsuBank.filter(t=>t.stage===stage&&t.skill===(step===4?1+i%3:step))[i].question;
  let currentRoute='algebra-2-4';
  const attempts=new Map();
@@ -135,7 +137,7 @@ test('fresh student startup, catalog from both entry points, 100-question run, t
  else throw Error('Unexpected mock RPC '+name+' '+arg.p_action);
  return {ok:true,json:async()=>r};};
  // Reuse the real entry module, not a reimplemented controller.
- await import('../js/main-017.js');
+ await import('../js/main-017a.js');
  try{
   let arcade=await waitFor('#arcade');assert.equal(typeof arcade.onclick,'function');await pause();document.querySelector('#arcade').onclick();await waitFor('#arcade-lines');await pause();
   assert.equal(document.querySelector('#arcade-start'),null);assert.equal(document.querySelector('#arcade-best').textContent,'Личный рекорд: 0');
