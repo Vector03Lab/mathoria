@@ -1,0 +1,16 @@
+/* Small, device-local controls, independent of exercise layout. */
+header{position:relative;z-index:6}
+.header-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.audio-controls{display:flex;align-items:center;gap:6px}
+.audio-controls[hidden]{display:none!important}
+#audio-toggle,#audio-settings>summary{background:#ffffff20;color:white;display:grid;place-items:center;min-width:42px;min-height:42px;font-size:20px;line-height:1;padding:8px;border-radius:10px;cursor:pointer}
+#audio-settings{position:relative;padding:0;border:0}
+#audio-settings>summary{list-style:none}
+#audio-settings>summary::-webkit-details-marker{display:none}
+.audio-menu{width:min(260px,calc(100vw - 32px));position:absolute;right:-12px;top:calc(100% + 8px);background:#fff;color:#28233b;padding:14px 16px;border-radius:14px;border:1px solid #e4dfee;box-shadow:0 8px 24px #28233b24;z-index:50}
+.audio-check{display:flex;align-items:center;gap:9px;margin:0 0 7px}
+.audio-check input{width:18px;height:18px;margin:0;accent-color:var(--purple)}
+.audio-volume{font-size:13px;display:flex;justify-content:space-between;gap:5px;margin:0;font-weight:500}
+.audio-menu input[type=range]{padding:0;margin:7px 0 16px;width:100%;accent-color:var(--purple)}
+.audio-menu input[type=range]:last-child{margin-bottom:4px}
+@media(max-width:480px){header{gap:8px;padding-inline:12px}.header-actions{gap:7px}.audio-controls{gap:4px}.brand{font-size:23px}.header-actions>span{font-size:12px}#audio-toggle,#audio-settings>summary{min-width:38px;min-height:42px}}
