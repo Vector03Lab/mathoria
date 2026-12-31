@@ -1,0 +1,38 @@
+#audio-preview{width:100%;margin:8px 0 0}
+.audio-menu{right:-46px;max-height:calc(100dvh - 100px);overflow:auto}
+#audio-info{margin-top:6px}
+.house-links,.pick21{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.house-links{margin:12px 0}.house-links button{flex:auto}
+#house21 h2,#house21 h3{margin-top:16px}
+#house21 progress{width:100%;accent-color:#57418b}
+.pick21{justify-content:space-between;border-top:1px solid #ece7f5;padding:12px 0}
+.pick21 button{font-size:15px}
+.pet-scene.preview21{height:clamp(150px,28vw,228px);min-height:0;margin:0 0 12px}
+.pet-scene.design-mint .pet-rug{background:repeating-radial-gradient(ellipse,#74c3ad 0 10%,#97e1cd 11% 15%);box-shadow:inset 0 0 0 6px #469580}
+.pet-scene.design-ocean .pet-rug{background:repeating-linear-gradient(45deg,#486eae 0 12px,#608cc8 12px 24px);box-shadow:inset 0 0 0 6px #a5ddee}
+.pet-scene.design-berry .pet-bed{background:#fc8c97;border-color:#af4969}
+.pet-scene.design-sky .pet-bed{background:#a7defb;border-color:#428ab1}
+.pet-scene.design-moon .pet-window{background:radial-gradient(circle at 24% 26%,#fff3ba 0 10%,transparent 11%),linear-gradient(#303268,#7465ab 68%,#434c70 69%)}
+.pet-scene.design-sun .pet-window{background:radial-gradient(circle at 74% 23%,#fff6ad 0 12%,transparent 13%),linear-gradient(#feb686,#ffdfae 65%,#94c48f 66%)}
+.pet-scene:is(.design-stars,.design-bunting):before{position:absolute;content:"✦　✧　✦　✧";color:#b07717;top:0;left:34%;width:32%;text-align:center;white-space:nowrap;font-size:clamp(11px,2.6vw,24px);border-top:2px solid #a97954;border-radius:50%;pointer-events:none}
+.pet-scene.design-bunting:before{content:"▼ ▼ ▼ ▼ ▼";color:#bf4357;text-shadow:5px 3px #55ab9d}
+.bay21{position:relative;display:grid;isolation:isolate;place-items:center;overflow:hidden;height:clamp(200px,45vw,370px);background:linear-gradient(#514477 0 6%,#9285bb 6% 69%,#70658e 69% 71%,#e3ddf2 71%);border-radius:18px}
+.bay21:before{content:"";position:absolute;inset:13% 12% 29%;border:7px solid #5c5085;border-bottom:0;background:repeating-linear-gradient(#ccc6e4 0 15%,#b0a7ce 15% 17%);border-radius:10px 10px 0 0;z-index:-1}
+.bay21:after{content:"";position:absolute;bottom:8%;width:74%;height:17%;border-radius:50%;background:#54446e35;z-index:-1}
+.bay21 img{width:90%;height:77%;min-height:0;object-fit:contain;align-self:end;margin-bottom:5%;filter:drop-shadow(0 4px 2px #53336c33)}
+.coat-on :is(.fox-costume,.fox-touch):after,.coat-swatch{content:"";position:absolute;pointer-events:none;z-index:3;left:34%;top:56%;width:45%;height:30%;border-radius:42% 42% 20% 20%;clip-path:polygon(19% 0,82% 0,100% 90%,89% 100%,10% 100%,0 90%);background:radial-gradient(circle at 52% 58%,#ffc954 0 6%,transparent 7%),linear-gradient(transparent 52%,#563444 53% 64%,transparent 65%),linear-gradient(90deg,#a81e37,#ed3a42 44%,#fff7de 45% 56%,#e32b3c 57%,#a22031);border-block:clamp(3px,.35em,8px) solid #fff6e5;box-sizing:border-box}
+.coat-on .fox-touch:has(img[src$="sleep.webp"]):after{display:none}
+.coat-on :is([data-pose=jump],.fox-touch:has(img[src$="jump.webp"])):after{top:47%}
+.wardrobe-item-art .coat-swatch{top:19%;height:62%;width:65%;left:17%}
+.daily-shell .stat-choices label,.daily-shell .stat-choices label>span{min-width:0;max-width:100%}
+.daily-shell .formula-block{max-width:100%;overflow-x:auto;margin:.4rem auto}
+.daily-shell .stat-choices:has(.formula-block){grid-template-columns:minmax(0,1fr)}
+@media(prefers-reduced-motion:no-preference){.gift21{animation:win21 .55s ease-out}@keyframes win21{from{opacity:.2;transform:scale(.93)}to{opacity:1;transform:none}}}
+.daily-shell .formula-scroll .katex-display{display:block;width:100%;min-width:0;padding-inline:0}
+.daily-shell .formula-scroll .katex-display>.katex,.daily-shell .formula-scroll .katex-html{white-space:normal}
+.daily-shell .formula-scroll .base{white-space:nowrap}
+.daily-shell .formula-scroll .katex-html{line-height:1.65}
+.coat-on :is(.fox-costume,.fox-touch):before{content:"";position:absolute;z-index:4;pointer-events:none;top:61%;left:34%;width:45%;height:21%;background:linear-gradient(transparent 77%,#fff8e7 78%),linear-gradient(90deg,#aa1630,#ef4646 15%,#981332 25%,transparent 26% 74%,#981332 75%,#ef4646 85%,#aa1630);clip-path:polygon(14% 0,26% 0,22% 100%,0 95%,14% 0,86% 0,100% 95%,78% 100%,74% 0)}
+.coat-on .fox-touch:has(img[src$="sleep.webp"]):before{display:none}
+.coat-on :is([data-pose=jump],.fox-touch:has(img[src$="jump.webp"])):before{top:52%}
+.daily-shell .stat-choices .formula-block,.daily-shell .stat-choices .formula-scroll{display:block}
