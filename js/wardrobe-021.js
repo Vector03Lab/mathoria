@@ -57,7 +57,7 @@ export function paintWinterEvent(host,state,actions,{loading=false,error=false}=
   const b=host.querySelector('#winter-retry');if(b)b.onclick=actions.retry;
   return;
  }
- host.innerHTML=`<div class="winter-event-art"><img width="115" style="max-width:100%" src="assets/fox/sleigh21.webp" alt="Сани с оленями"></div><div class="winter-event-copy"><small>${dates(e)}</small><h2>Новогоднее приключение</h2><p>${e.earned?'Костюм и сани твои! Шуба и шапочка в гардеробе, сани в коллекции транспорта.':'Заверши по 5 задач дня три дня подряд и получи костюм Деда Мороза и сани с оленями. Результат не важен.'}</p>${steps(e)}${e.earned?'<button type="button" id="winter-action">Открыть гардероб</button>':todayDone(e)?'<p class="winter-today">✓ Сегодня засчитано. Возвращайся завтра!</p>':'<button type="button" id="winter-action">Выполнить задачи дня</button>'}</div>`;
+ host.innerHTML=`<div class="winter-event-art"><img width="115" style="max-width:100%" src="assets/fox/sleigh21.webp" alt="Сани с оленями"></div><div class="winter-event-copy"><small>${dates(e)}</small><h2>Новогоднее приключение</h2><p>${e.earned?'Костюм и сани твои! Шуба и шапочка в гардеробе, сани в коллекции транспорта.':'Заверши по 5 задач дня три дня подряд и получи костюм Деда Мороза'}</p>${steps(e)}${e.earned?'<button type="button" id="winter-action">Открыть гардероб</button>':todayDone(e)?'<p class="winter-today">✓ Сегодня засчитано. Возвращайся завтра!</p>':'<button type="button" id="winter-action">Выполнить задачи дня</button>'}</div>`;
  const b=host.querySelector('#winter-action');if(b)b.onclick=e.earned?actions.wardrobe:actions.daily;
 }
 export function openWardrobe(el,back){
