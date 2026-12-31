@@ -1,0 +1,177 @@
+/* Seasonal styling: no dimensions or font sizes of exercises are changed.
+   This layer is switched off automatically outside the ten calendar days. */
+body.winter-season {
+ background:
+  radial-gradient(ellipse at 4% 12%,#dceaf4 0,transparent 25%),
+  radial-gradient(ellipse at 96% 26%,#d4e9ee 0,transparent 27%),
+  linear-gradient(180deg,#edf4fc 0,#f5f3fa 56%,#eff5fa 100%);
+ min-height:100vh;
+}
+body.winter-season header {
+ position:relative;
+ background:linear-gradient(110deg,#514081,#635397 53%,#476e94);
+ box-shadow:0 3px 10px #355d7b30;
+}
+body.winter-season header::after {
+ content:"";pointer-events:none;position:absolute;left:0;right:0;bottom:-12px;height:16px;
+ background:linear-gradient(180deg,#fafdff,#e3f2fb 65%,#bfe1f3);
+ clip-path:polygon(0 0,100% 0,100% 48%,97% 48%,96% 78%,95% 48%,89% 48%,88% 100%,87% 48%,79% 48%,78% 70%,77% 48%,69% 48%,68% 95%,67% 48%,58% 48%,57% 75%,56% 48%,47% 48%,46% 95%,45% 48%,37% 48%,36% 73%,35% 48%,28% 48%,27% 98%,26% 48%,18% 48%,17% 70%,16% 48%,10% 48%,9% 94%,8% 48%,0 48%);
+ z-index:1;
+}
+body.winter-season .brand{position:relative}
+body.winter-season .brand::after {content:" ❄";font-size:.7em;display:inline;position:absolute;top:0;left:100%;margin-left:8px;color:#d8f5ff;}
+/* Subtle ornamental snowbanks and evergreen trees in the empty desktop gutters. */
+@media(min-width:1220px){
+ body.winter-season::before,body.winter-season::after{
+  content:"";position:fixed;bottom:0;z-index:0;width:clamp(110px,calc((100vw - 980px)/2),350px);height:clamp(150px,22vw,310px);pointer-events:none;
+  background:
+   radial-gradient(circle at 55% 29%,#ffd176 0 1.4%,transparent 1.7%),
+   radial-gradient(circle at 40% 49%,#f2b2ab 0 1.6%,transparent 1.9%),
+   radial-gradient(circle at 69% 55%,#fee2a2 0 1.4%,transparent 1.7%),
+   radial-gradient(circle at 51% 66%,#e6958d 0 1.7%,transparent 2%),
+   linear-gradient(148deg,transparent 47%,#edf8ff 48% 53%,transparent 54%) 50% 32%/43% 20% no-repeat,
+   conic-gradient(from 150deg at 50% 15%,#527e79 0 60deg,transparent 0) 50% 15%/92% 48% no-repeat,
+   conic-gradient(from 150deg at 50% 20%,#48766e 0 60deg,transparent 0) 50% 46%/100% 48% no-repeat,
+   conic-gradient(from 150deg at 50% 30%,#3b6965 0 60deg,transparent 0) 50% 74%/100% 48% no-repeat,
+   linear-gradient(#967458,#967458) 50% 86%/7% 18% no-repeat,
+   radial-gradient(ellipse at 35% 100%,#fff 0 36%,#deedf8 37% 48%,transparent 49%) bottom/100% 35% no-repeat;
+  opacity:.7;
+ }
+ body.winter-season::before{left:0}
+ body.winter-season::after{right:0;transform:scaleX(-1);opacity:.5}
+ body.winter-season main,body.winter-season footer{position:relative;z-index:1}
+ body.winter-season .pet-dock{z-index:3}
+}
+#winter-snowfall{
+ position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:2;
+ mask-image:linear-gradient(to bottom,#000 0, #0008 12%,#0004 52%,#000 100%);
+}
+#winter-snowfall span{
+ position:absolute;top:-28px;left:var(--snow-x);font-size:var(--snow-size);
+ color:#fff;text-shadow:0 0 3px #92b8d5aa;opacity:.7;line-height:1;
+ animation:mathoria-snow var(--snow-time) var(--snow-delay) linear infinite;
+}
+@keyframes mathoria-snow{from{transform:translate3d(-12px,-30px,0)}to{transform:translate3d(30px,calc(100vh + 60px),0)}}
+body.page-hidden #winter-snowfall span{animation-play-state:paused}
+@media(max-width:600px){#winter-snowfall span:nth-child(n+12){display:none}}
+@media(prefers-reduced-motion:reduce){#winter-snowfall{display:none!important}}
+
+/* Event card lives in its own section, never covering exercise controls. */
+.winter-event[hidden],body:not(.winter-season) .winter-event{display:none!important}
+.winter-event{
+ display:flex;align-items:center;gap:18px;padding:20px;
+ border:1px solid #b7d4dc;border-radius:18px;
+ background:linear-gradient(135deg,#eaf6f4,#e9effb 66%,#f7ebef);
+ box-shadow:0 3px 10px #4a6b7610;
+}
+.winter-event-art{
+ flex:0 0 112px;min-height:112px;display:grid;place-items:center;
+ background:radial-gradient(circle,#fff9 0 46%,#d3e9f4 47% 65%,transparent 66%);
+}
+.winter-event-copy{min-width:0;flex:1}
+.winter-event-copy>small{color:#326c70;font-weight:650;font-size:13px}
+.winter-event h2{margin:2px 0 6px;font-size:22px;line-height:1.2;color:#355c67}
+.winter-event p{margin:5px 0 11px;font-size:15px;line-height:1.4}
+.winter-event button{margin-top:12px;background:#366c67;color:white}
+.winter-event button:hover{background:#2b5a56}
+.winter-today{color:#276651;font-weight:650;margin-top:12px!important}
+.winter-steps{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.winter-steps span{
+ display:grid;place-items:center;background:#fff;border:1px solid #c2d7d8;color:#617682;
+ width:34px;height:34px;border-radius:9px;font-weight:700;font-size:15px
+}
+.winter-steps span.done{background:#367b66;color:white;border-color:#367b66}
+.winter-steps strong{font-size:13px;color:#365c68;margin-left:3px}
+@media(max-width:520px){
+ .winter-event{gap:12px;padding:14px;align-items:flex-start}
+ .winter-event-art{flex-basis:62px;min-height:62px}
+ .winter-event h2{font-size:19px}
+ .winter-event p{font-size:14px}
+ .winter-event button{width:100%}
+ .winter-steps span{width:30px;height:30px}
+}
+
+/* Original CSS accessory: independent from every existing fox image.
+   Clothes are not bound to the seasonal background. */
+.santa-hat{position:absolute;width:42%;height:32%;left:32%;top:-12%;display:block;pointer-events:none;z-index:3;transform-origin:50% 85%;transform:rotate(-6deg);filter:drop-shadow(0 2px 1px #50232335)}
+.santa-hat i,.santa-hat b,.santa-hat em{position:absolute;display:block}
+.santa-hat i{
+ left:9%;top:2%;width:88%;height:85%;
+ background:linear-gradient(116deg,#f16b65 6%,#d54443 44%,#ad252e 80%);
+ clip-path:polygon(0 96%,12% 70%,25% 42%,39% 16%,52% 3%,67% 0,84% 7%,97% 24%,93% 40%,78% 31%,75% 46%,88% 94%);
+ border-radius:28% 48% 9% 10%;
+}
+.santa-hat b{
+ left:4%;top:70%;width:88%;height:23%;border-radius:35% 38% 31% 28%;
+ background:linear-gradient(#fff,#fff9ee 52%,#e4d8db);
+ border:1px solid #b9a7ad70;box-shadow:0 1px 2px #44202224;
+}
+.santa-hat em{
+ left:82%;top:22%;width:24%;height:29%;border-radius:50%;
+ background:radial-gradient(circle at 29% 27%,white 0 36%,#f3eeec 65%,#d8cad0);
+ border:1px solid #baa9b340;
+}
+.winter-hat-icon{display:block;position:relative;width:92%;aspect-ratio:1}
+.winter-hat-icon .santa-hat,.wardrobe-item-art .santa-hat{width:76%;height:60%;left:12%;top:18%;transform:rotate(-9deg)}
+.fox-costume:not(.room-fox-holder),.pet-dock .fox-touch{position:relative}
+.fox-costume>.santa-hat,.pet-dock .fox-touch>.santa-hat{display:none}
+body.fox-hat-equipped .fox-costume>.santa-hat,body.fox-hat-equipped .pet-dock .fox-touch>.santa-hat{display:block}
+/* Position tuned to existing 240 x 240 fox poses. */
+.fox-costume[data-pose=jump]>.santa-hat,.fox-touch:has(img[src$="/jump.webp"])>.santa-hat{top:-21%;left:31%}
+.fox-costume[data-pose=wave]>.santa-hat,.fox-touch:has(img[src$="/wave.webp"])>.santa-hat{top:-12%;left:25%;transform:rotate(-13deg)}
+.fox-touch:has(img[src$="/left.webp"])>.santa-hat{top:-12%;left:29%;transform:rotate(12deg)}
+.fox-touch:has(img[src$="/right.webp"])>.santa-hat{top:-12%;left:30%;transform:rotate(-12deg)}
+.fox-touch:has(img[src$="/sleep.webp"])>.santa-hat{top:9%;left:16%;transform:rotate(-32deg)}
+/* Animate the whole dressed fox, rather than letting its outfit float in place. */
+body.fox-hat-equipped .pet-dock[data-reaction] .fox{animation:none}
+body.fox-hat-equipped .pet-dock .fox-touch{transform-origin:center bottom}
+body.fox-hat-equipped .pet-dock[data-reaction=hello] .fox-touch,body.fox-hat-equipped .pet-dock[data-reaction=touch] .fox-touch{animation:pet-wave .65s ease-in-out}
+body.fox-hat-equipped .pet-dock[data-reaction=right] .fox-touch{animation:pet-hop .55s ease-in-out}
+body.fox-hat-equipped .pet-dock[data-reaction=pass] .fox-touch{animation:pet-hop .6s ease-in-out 2}
+body.fox-hat-equipped .pet-dock[data-reaction=wrong] .fox-touch,body.fox-hat-equipped .pet-dock[data-reaction=hint] .fox-touch{animation:pet-tilt .55s ease-in-out}
+@media(prefers-reduced-motion:reduce){body.fox-hat-equipped .pet-dock .fox-touch{animation:none!important}}
+.home-fox-costume{display:block;flex:none}
+.home-fox-costume img{display:block}
+body.winter-season .pet-window{background:linear-gradient(#b5d7ed 0 57%,#f1f8fc 57%)}
+body.winter-season .pet-window i{filter:saturate(.25)}
+body.winter-season .pet-scene::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(circle at 13% 5%,#ffd16d 0 0.7%,transparent 1%),radial-gradient(circle at 23% 8%,#e99a92 0 .7%,transparent 1%),radial-gradient(circle at 33% 5%,#ffd16d 0 .7%,transparent 1%),radial-gradient(circle at 64% 5%,#ffd16d 0 .7%,transparent 1%),radial-gradient(circle at 74% 8%,#e99a92 0 .7%,transparent 1%),radial-gradient(circle at 84% 5%,#ffd16d 0 .7%,transparent 1%);}
+.room-wardrobe{
+ position:absolute;left:5%;top:53%;width:25%;max-width:145px;z-index:4;
+ display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 5px 6px;
+ background:linear-gradient(110deg,#e4ba93,#d0a176);color:#65462e;border:2px solid #aa7653;border-bottom-width:5px;border-radius:8px;box-shadow:0 3px 0 #926548;
+ font-size:13px;line-height:1.15;
+}
+.room-wardrobe:hover{background:#efd1a9;color:#624329}
+.wardrobe-door{
+ width:75%;height:clamp(23px,5vw,42px);display:block;border:1.5px solid #956b4b;border-radius:4px;
+ background:radial-gradient(circle at 43% 54%,#75523e 0 3%,transparent 5%),radial-gradient(circle at 57% 54%,#75523e 0 3%,transparent 5%),linear-gradient(90deg,#ddb18b 49%,#986c4c 49% 51%,#e6c09a 51%);
+}
+@media(max-width:480px){.room-wardrobe{top:51%;left:3%;width:28%;font-size:11px}.wardrobe-door{height:25px}}
+.wardrobe-panel h2{margin:16px 0 18px}
+.wardrobe-preview{display:flex;align-items:center;gap:20px;border:1px solid #e0d6e8;background:linear-gradient(135deg,#f6eee6,#f0ecf7);border-radius:18px;padding:20px 18px;margin-bottom:18px}
+.wardrobe-preview-fox{flex:0 0 clamp(100px,26vw,174px);aspect-ratio:1;margin:5px 0}
+.wardrobe-preview-fox img{width:100%;height:100%;object-fit:contain;display:block}
+.wardrobe-preview h3,.wardrobe-preview p{margin:4px 0}
+.wardrobe-event-note{padding:15px;border:1px solid #c7dbd9;background:#edf7f4;border-radius:13px;margin-bottom:18px}
+.wardrobe-event-note p{margin:3px 0 10px}
+.wardrobe-slot h3{margin:18px 0 9px}
+.wardrobe-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),240px));gap:12px}
+.wardrobe-card{min-width:0;border:1px solid #ded5e9;background:#f8f6fc;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:7px}
+.wardrobe-card.selected{border:2px solid #579481;background:#eaf5f0;padding:11px}
+.wardrobe-card strong{line-height:1.25}
+.wardrobe-card small{color:#6c6377}
+.wardrobe-card button{width:100%;margin-top:auto}
+.wardrobe-item-art{position:relative;background:#ece7f5;border-radius:11px;min-height:106px;aspect-ratio:1.55;overflow:hidden}
+.wardrobe-item-art .santa-hat{height:71%;width:58%;left:21%;top:11%}
+.wardrobe-item-art.locked .santa-hat{filter:grayscale(.7);opacity:.6}
+.wardrobe-lock{position:absolute;bottom:7px;right:9px;background:#fff;border-radius:10px;padding:3px 6px;z-index:4}
+.wardrobe-generic{font-size:48px;display:grid;place-items:center;height:100%}
+@media(max-width:520px){.wardrobe-preview{padding:10px;gap:12px}.wardrobe-preview p{font-size:14px}.wardrobe-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wardrobe-card{padding:9px}.wardrobe-card.selected{padding:8px}.wardrobe-card button{padding:9px 5px;font-size:14px}.wardrobe-card .winter-steps{gap:4px}.wardrobe-card .winter-steps span{width:24px;height:24px}}
+
+@media(min-width:1220px){#winter-snowfall{mask-image:linear-gradient(to right,#000 0%,#000 10%,#0002 28%,#0002 72%,#000 90%,#000 100%)}}
+
+.wardrobe-event-note[hidden]{display:none!important}
+body:not(.winter-season) #daily-winter-result{display:none!important}
+@media(max-width:480px){.room-wardrobe{width:24%;left:3%;padding-inline:3px}}
+.room-fox-holder>.santa-hat{top:-9%}
+.room-fox-holder[data-pose=jump]>.santa-hat{top:-21%}
